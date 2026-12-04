@@ -2,6 +2,8 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { appendFeedback, readFeedback } from "../feedback/capture";
 import { assessIntake } from "../intake/missing-fields";
+import { selectMethods } from "../methods/select";
+import { ResearchContext } from "../schemas/context";
 import { checkReview, recordReview } from "../review/guard";
 import { resume, writeCheckpoint } from "../state/checkpoint";
 import type { Clock } from "../util/clock";
@@ -27,6 +29,19 @@ const review = (reviewer: string, clock: Clock) => ({
   reviewed_at: clock().toISOString(),
 });
 
+const sameList = (a: readonly string[], b: readonly string[]) => a.length === b.length && a.every((x, i) => x === b[i]);
+
+/** F09: the deterministic method plan matches the fixture's expected-methods.json. */
+function methodSelectionMatches(work: string): true | string {
+  const expected = readJsonFile<{ methods: string[]; conditional_artifacts: string[] }>(join(work, "expected-methods.json"));
+  const plan = selectMethods(ResearchContext.parse(readJsonFile(join(work, "context.json"))));
+  if (!plan.ok) return plan.ask;
+  const methods = plan.methods.map((m) => m.id);
+  const conditional = plan.conditional_artifacts.map((a) => a.artifact);
+  return (sameList(methods, expected.methods) && sameList(conditional, expected.conditional_artifacts))
+    || `got methods=${methods.join(",")} conditional=${conditional.join(",")}`;
+}
+
 /** Runs the M0 vertical slice against a workspace copy of a golden fixture. */
 export function runGoldenSteps(work: string, clock: Clock): StepResult[] {
   const project = String(readJsonFile<{ project?: unknown }>(join(work, "context.json")).project);
@@ -35,6 +50,7 @@ export function runGoldenSteps(work: string, clock: Clock): StepResult[] {
       const a = assessIntake(readJsonFile(join(work, "context.json")));
       return a.complete || `missing: ${[...a.missing, ...a.errors].join(", ")}`;
     }),
+    attempt("method-selection", () => methodSelectionMatches(work)),
     attempt("validate", () => {
       const r = validateProject(work);
       return r.ok || r.issues.filter((i) => i.severity === "error").map((i) => i.code).join(", ");

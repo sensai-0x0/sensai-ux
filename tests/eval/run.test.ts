@@ -70,3 +70,17 @@ describe("review L3: the gate cannot pass silently", () => {
     expect(r.golden.steps.map((s) => s.step)).toContain("namespaced-self-review-rejected");
   });
 });
+
+describe("F09: method selection is part of the golden run", () => {
+  test.each(["sentinel-cyber", "butler"])("%s", (name) => {
+    const r = runFixture(join(ROOT, name), fixedClock());
+    expect(r.golden.steps.find((s) => s.step === "method-selection")?.ok).toBe(true);
+  });
+  test("a wrong expectation fails the step", () => {
+    tmp = mkdtempSync(join(tmpdir(), "fx-"));
+    cpSync(join(ROOT, "butler"), join(tmp, "butler"), { recursive: true });
+    writeFileSync(join(tmp, "butler", "expected-methods.json"), JSON.stringify({ methods: ["survey"], conditional_artifacts: [] }));
+    const r = runFixture(join(tmp, "butler"), fixedClock());
+    expect(r.golden.steps.find((s) => s.step === "method-selection")?.ok).toBe(false);
+  });
+});

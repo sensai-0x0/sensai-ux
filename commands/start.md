@@ -8,18 +8,21 @@ Run the sensai-uiux M0 workflow for: $ARGUMENTS
 1. **Intake.** Use the `intake` skill to build `research/<project>/context.json`. Ask the user only
    for the missing decision-critical fields it reports. Then checkpoint:
    `bun "${CLAUDE_PLUGIN_ROOT}/src/cli/checkpoint.ts" write research/<project> intake`
-2. **Brief.** Use the `research-brief` skill to write `research/<project>/evidence.json` and
+2. **Methods.** Use the `method-selection` skill:
+   `bun "${CLAUDE_PLUGIN_ROOT}/src/cli/methods.ts" research/<project>/context.json`
+   If it asks a question (exit 3), ask the user. Use the selected methods in the brief's Method section.
+3. **Brief.** Use the `research-brief` skill to write `research/<project>/evidence.json` and
    `research/<project>/brief.md` with `author: research-author` (delegate to the `research-author` agent).
-3. **Validate.**
+4. **Validate.**
    `bun "${CLAUDE_PLUGIN_ROOT}/src/cli/validate.ts" research/<project>`
    Fix every error (max 3 attempts, then stop and report what is unresolved).
-4. **Independent review.** Delegate to the `independent-reviewer` agent. Whoever authored the brief
+5. **Independent review.** Delegate to the `independent-reviewer` agent. Whoever authored the brief
    may not review it; the guard rejects self-review.
-5. **Feedback.** Record the outcome, and every user correction, as fast-loop events (one JSON object,
+6. **Feedback.** Record the outcome, and every user correction, as fast-loop events (one JSON object,
    no `id`/`at`; those are assigned):
    `bun "${CLAUDE_PLUGIN_ROOT}/src/cli/feedback.ts" research/<project> '<event-json>'`
    e.g. `{"loop":"fast","kind":"outcome","scope":"project:<project>","summary":"Brief approved","provenance":{"actor":"agent:supervisor","evidence":["file:research/<project>/reviews.jsonl"]}}`
-6. **Checkpoint.**
+7. **Checkpoint.**
    `bun "${CLAUDE_PLUGIN_ROOT}/src/cli/checkpoint.ts" write research/<project> reviewed`
    Steps: `intake`, `brief`, `validated`, `reviewed`, `feedback`.
 

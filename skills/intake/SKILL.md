@@ -15,7 +15,7 @@ description: Adaptive UX-research intake. Turns a product description into a val
 3. Ask the user only for the `missing` fields, in one message. Offer `suggested_research_type` as a
    suggestion, not a decision. Merge the answers and re-run step 2 until it exits `0`.
 4. If an answer changes something you drafted, record it as a fast-loop `correction` event
-   (see `/sensai-uiux:start` step 5).
+   (see `/sensai-uiux:start` step 6).
 
 ## Never
 - Invent audience, metrics, evidence or constraints.

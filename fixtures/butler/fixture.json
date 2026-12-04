@@ -1,7 +1,17 @@
 {
   "name": "butler",
-  "version": 1,
+  "version": 2,
   "frozen": true,
-  "sources": ["sensai-0x0/butlerv1@2a9da24ca13426a57586abd8c03da33441a5ad60"],
-  "note": "Evidence cites only repository documents read on 2026-12-04. No participants exist; none are claimed."
+  "sources": [
+    "sensai-0x0/butlerv1@2a9da24ca13426a57586abd8c03da33441a5ad60"
+  ],
+  "note": "Evidence cites only repository documents read on 2026-12-04. No participants exist; none are claimed.",
+  "changelog": [
+    {
+      "version": 2,
+      "date": "2026-12-04",
+      "change": "add expected-methods.json for F09 method selection",
+      "reason": "M1 F09 needs a golden expectation; golden brief and bad case unchanged"
+    }
+  ]
 }

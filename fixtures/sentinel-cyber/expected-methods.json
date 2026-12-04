@@ -1,0 +1,4 @@
+{
+  "methods": ["stakeholder-interviews", "contextual-inquiry", "journey-mapping"],
+  "conditional_artifacts": ["ai-trust-assessment.md"]
+}
