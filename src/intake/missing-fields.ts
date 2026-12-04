@@ -23,13 +23,23 @@ function isPresent(value: unknown): boolean {
   return true;
 }
 
-export function missingCriticalFields(draft: Partial<Draft>): CriticalField[] {
-  return CRITICAL_FIELDS.filter((f) => !isPresent(draft[f]));
+export type MissingField = CriticalField | "components";
+
+/** Critical fields not yet present; `components` becomes critical for mixed-methods research. */
+export function missingCriticalFields(draft: Partial<Draft>): MissingField[] {
+  const base: MissingField[] = CRITICAL_FIELDS.filter((f) => !isPresent(draft[f]));
+  const needsComponents = draft.research_type === "mixed-methods" && (draft.components?.length ?? 0) < 2;
+  return needsComponents ? [...base, "components"] : base;
+}
+
+/** Every single research type whose signal appears in the text, in signal order. */
+export function matchResearchTypes(text: string): ResearchTypeName[] {
+  return TYPE_SIGNALS.filter(([, re]) => re.test(text)).map(([t]) => t);
 }
 
 /** Keyword classification. Returns undefined rather than guessing. */
 export function classifyResearchType(text: string): ResearchTypeName | undefined {
-  const hits = TYPE_SIGNALS.filter(([, re]) => re.test(text)).map(([t]) => t);
+  const hits = matchResearchTypes(text);
   if (hits.length === 0) return undefined;
   return hits.length === 1 ? hits[0] : "mixed-methods";
 }
@@ -42,7 +52,7 @@ function strictErrors(draft: Draft): string[] {
 
 export interface IntakeAssessment {
   readonly complete: boolean;
-  readonly missing: readonly CriticalField[];
+  readonly missing: readonly MissingField[];
   readonly errors: readonly string[];
   readonly suggested_research_type?: ResearchTypeName;
 }

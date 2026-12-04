@@ -40,18 +40,15 @@ describe("selectMethods", () => {
     const plan = selectMethods({ ...base, constraints: ["Must meet WCAG 2.2 AA"] });
     expect(plan.ok && plan.conditional_artifacts.map((a) => a.artifact)).toContain("accessibility-audit.md");
   });
-  test("mixed-methods combines the types its questions classify to", () => {
-    const plan = selectMethods({
-      ...base, research_type: "mixed-methods",
-      research_questions: ["Run a survey of pricing attitudes?", "Where does usability break in checkout?"],
-    });
+  test("mixed-methods combines its explicit components", () => {
+    const plan = selectMethods({ ...base, research_type: "mixed-methods", components: ["survey", "usability"] });
     expect(plan.ok).toBe(true);
-    expect(plan.ok && plan.components).toEqual(["survey", "usability"]);
+    expect(plan.ok && plan.components).toEqual(["usability", "survey"]);
   });
   test("mixed-methods with fewer than two classifiable parts asks instead of guessing", () => {
     const plan = selectMethods({ ...base, research_type: "mixed-methods" });
     expect(plan.ok).toBe(false);
-    expect(!plan.ok && plan.ask).toMatch(/which methods/i);
+    expect(!plan.ok && plan.ask).toMatch(/components/i);
   });
   test("is deterministic", () => {
     expect(selectMethods(base)).toEqual(selectMethods(base));

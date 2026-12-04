@@ -10,40 +10,43 @@ export interface MethodSpec {
   readonly instruments: readonly string[];
 }
 
+const method = (id: string, name: string, purpose: string, ...instruments: string[]): MethodSpec =>
+  ({ id, name, purpose, instruments });
+
 /** docs/RESEARCH-METHODOLOGY.md § Method selection, as data. Order is the recommended order. */
 export const METHOD_CATALOGUE: Readonly<Record<SingleType, readonly MethodSpec[]>> = {
   discovery: [
-    { id: "stakeholder-interviews", name: "Stakeholder interviews", purpose: "frame the decision and constraints", instruments: ["03-interview-guide.md"] },
-    { id: "contextual-inquiry", name: "Contextual inquiry", purpose: "observe current work in context", instruments: ["03-interview-guide.md"] },
-    { id: "journey-mapping", name: "Journey mapping", purpose: "synthesise end-to-end experience", instruments: ["06-analysis-plan.md"] },
+    method("stakeholder-interviews", "Stakeholder interviews", "frame the decision and constraints", "03-interview-guide.md"),
+    method("contextual-inquiry", "Contextual inquiry", "observe current work in context", "03-interview-guide.md"),
+    method("journey-mapping", "Journey mapping", "synthesise end-to-end experience", "06-analysis-plan.md"),
   ],
   generative: [
-    { id: "generative-interviews", name: "Generative interviews", purpose: "uncover needs and mental models", instruments: ["03-interview-guide.md"] },
-    { id: "co-design", name: "Co-design workshop", purpose: "generate options with users", instruments: ["03-interview-guide.md"] },
+    method("generative-interviews", "Generative interviews", "uncover needs and mental models", "03-interview-guide.md"),
+    method("co-design", "Co-design workshop", "generate options with users", "03-interview-guide.md"),
   ],
   evaluative: [
-    { id: "concept-testing", name: "Concept testing", purpose: "test a concept against the decision", instruments: ["05-usability-test-script.md"] },
-    { id: "moderated-interviews", name: "Moderated interviews", purpose: "probe reactions and reasons", instruments: ["03-interview-guide.md"] },
-    { id: "card-sorting", name: "Card sorting", purpose: "test information structure", instruments: ["05-usability-test-script.md"] },
+    method("concept-testing", "Concept testing", "test a concept against the decision", "05-usability-test-script.md"),
+    method("moderated-interviews", "Moderated interviews", "probe reactions and reasons", "03-interview-guide.md"),
+    method("card-sorting", "Card sorting", "test information structure", "05-usability-test-script.md"),
   ],
   usability: [
-    { id: "moderated-usability-test", name: "Moderated usability testing", purpose: "observe task success and friction", instruments: ["05-usability-test-script.md"] },
-    { id: "heuristic-review", name: "Heuristic review", purpose: "find known usability problems before sessions", instruments: ["06-analysis-plan.md"] },
+    method("moderated-usability-test", "Moderated usability testing", "observe task success and friction", "05-usability-test-script.md"),
+    method("heuristic-review", "Heuristic review", "find known usability problems before sessions", "06-analysis-plan.md"),
   ],
   survey: [
-    { id: "survey", name: "Survey", purpose: "measure attitudes at scale", instruments: ["04-survey-instrument.md"] },
-    { id: "segmentation", name: "Segmentation analysis", purpose: "compare groups", instruments: ["06-analysis-plan.md"] },
+    method("survey", "Survey", "measure attitudes at scale", "04-survey-instrument.md"),
+    method("segmentation", "Segmentation analysis", "compare groups", "06-analysis-plan.md"),
   ],
   diary: [
-    { id: "diary-study", name: "Diary study", purpose: "capture behaviour over time", instruments: ["diary-protocol.md"] },
+    method("diary-study", "Diary study", "capture behaviour over time", "diary-protocol.md"),
   ],
   analytics: [
-    { id: "funnel-analysis", name: "Funnel analysis", purpose: "locate drop-off", instruments: ["analytics-instrumentation-plan.md"] },
-    { id: "cohort-analysis", name: "Cohort analysis", purpose: "compare behaviour over time", instruments: ["analytics-instrumentation-plan.md"] },
+    method("funnel-analysis", "Funnel analysis", "locate drop-off", "analytics-instrumentation-plan.md"),
+    method("cohort-analysis", "Cohort analysis", "compare behaviour over time", "analytics-instrumentation-plan.md"),
   ],
   accessibility: [
-    { id: "wcag-review", name: "WCAG review", purpose: "check conformance", instruments: ["accessibility-audit.md"] },
-    { id: "assistive-technology-testing", name: "Assistive-technology testing", purpose: "test with screen readers and other AT", instruments: ["accessibility-audit.md"] },
+    method("wcag-review", "WCAG review", "check conformance", "accessibility-audit.md"),
+    method("assistive-technology-testing", "Assistive-technology testing", "test with screen readers and other AT", "accessibility-audit.md"),
   ],
 };
 
@@ -54,12 +57,3 @@ export const BASELINE_ARTIFACTS = [
   "08-insight-register.md", "09-recommendations-and-roadmap.md", "10-research-ops-log.md",
   "11-eval-report.md", "12-improvement-backlog.md",
 ] as const;
-
-/** Conditional artifacts, added only when the context states a matching need. */
-export const CONDITIONAL_TRIGGERS: ReadonlyArray<{ readonly artifact: string; readonly need: string; readonly pattern: RegExp }> = [
-  { artifact: "ai-trust-assessment.md", need: "AI or LLM experience", pattern: /\b(LLMs?|AI|machine[- ]learning|generative|model[- ]generated)\b/i },
-  { artifact: "accessibility-audit.md", need: "accessibility requirement", pattern: /\b(WCAG|accessib\w*|screen[- ]reader|assistive)\b/i },
-  { artifact: "diary-protocol.md", need: "behaviour over time", pattern: /\b(diary|over (several|multiple) (days|weeks)|longitudinal)\b/i },
-  { artifact: "analytics-instrumentation-plan.md", need: "product analytics", pattern: /\b(analytics|funnel|cohort|telemetry events?|instrumentation)\b/i },
-  { artifact: "regulated-research-protocol.md", need: "regulated or clinical research", pattern: /\b(clinical|patients?|HIPAA|medical device|regulated research)\b/i },
-];

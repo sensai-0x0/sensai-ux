@@ -30,6 +30,8 @@ An intake asks only about fields that are missing from this list:
 
 These are optional and enrich the brief: `industry`, `technology`, `success_metrics`, `existing_evidence`, `hypotheses`.
 
+For `mixed-methods`, `components` (at least two single research types) is also critical. Keyword matches in the research questions are offered only as suggestions.
+
 ## Method selection (M1)
 
 | Research need | Primary methods | Typical artifacts |
