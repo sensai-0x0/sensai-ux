@@ -2,7 +2,9 @@
 
 Newest entries go at the top. Each entry has a timestamp and a commit.
 
-- **2026-12-04:** B1. Wrote the control documents: `CLAUDE.md`, `AGENTS.md`, `SUPERVISOR.md`, the roadmap, the feature and critical-addition backlogs, memory, methodology and the eval baseline.
+- **2026-12-04** `42262cb`: The M0 gate passed. Independent review approved the slice after 3 rounds: 3 high, 5 medium and 5 low findings, then 4 new issues, then 4 more. The pass rests on 249 tests, 99.53% line coverage, eval 2/2 / 2/2 / 100%, and ADR 0001.
+- **2026-12-04** `f9a272a`: B2 and B3 built: the plugin skeleton and the M0 vertical slice, test-first.
+- **2026-12-04** `9cc8e0d`: B1. Wrote the control documents: `CLAUDE.md`, `AGENTS.md`, `SUPERVISOR.md`, the roadmap, the feature and critical-addition backlogs, memory, methodology and the eval baseline.
 - **2026-12-04** `d272382`: B0. Studied the reference patterns from butlerv1 and sentinel-cyber and wrote them up in `docs/ARCHITECTURE.md`.
 - **2026-12-04** `561e52d`: Committed the v2 implementation plan.
 - **2026-12-04** `c763d53`: Restructured `plans/auto-uiux.md` into Markdown.

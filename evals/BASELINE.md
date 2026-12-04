@@ -16,4 +16,6 @@ Write numbers here only from real `bun run eval` output. Never estimate them.
 
 | Date | Commit | Fixtures pass | Bad rejected | Citation validity | Coverage | Card |
 |---|---|---|---|---|---|---|
-| — | — | not run | not run | not run | not run | — |
+| 2026-12-04 | `42262cb` | 2/2 | 2/2 | 100% | 99.53% lines, 93.44% functions (249 tests) | `evals/cards/2026-12-04T12-33-29-887Z-42262cb.json` (local, gitignored) |
+
+Cards are gitignored. Re-create one with `bun run eval` at the listed commit.

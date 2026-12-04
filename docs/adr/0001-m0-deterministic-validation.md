@@ -34,6 +34,7 @@ The v2 brief says to prefer deterministic validation over LLM judgement, and to 
 | Checkpoints and logs are not tamper-proof; deleting the last feedback line lets its id be reused | Hash chain or keyed MAC kept outside the agent's write scope (M4) |
 | Shell-write detection is best-effort, and many shell forms are missed: interpreter one-liners (`bun -e`, `python -c`), `cd` with relative paths, `sudo`/absolute-path binaries, `mv <log> elsewhere`, `cp -t`, `find -delete`, `git -C` | Hash chain (M4) |
 | Short invented quotes (under three words, e.g. called it "invisible") pass the quote check | Independent reviewer |
+| Universal quantifiers ("All users ignore the chip", "None of …") are not detected; they were dropped to avoid false positives in method and ethics wording | Independent reviewer; revisit with M1 fixtures |
 | An indented continuation line inherits the citation of its bullet | Independent reviewer (citation adequacy) |
 | The Stop sweep covers only projects written through Write or Edit in this session | Hash chain (M4) |
 
