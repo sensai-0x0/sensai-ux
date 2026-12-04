@@ -1,0 +1,22 @@
+{
+  "name": "sensai-uiux",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Evidence-driven UI/UX research plugin for Claude Code",
+  "scripts": {
+    "test": "bun test",
+    "test:coverage": "bun test --coverage",
+    "typecheck": "tsc --noEmit",
+    "eval": "bun run src/cli/eval.ts",
+    "validate": "bun run src/cli/validate.ts",
+    "verify": "bun run typecheck && bun test --coverage && bun run eval"
+  },
+  "dependencies": {
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "bun-types": "^1.4.5",
+    "typescript": "^7.0.2"
+  }
+}

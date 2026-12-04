@@ -1,0 +1,65 @@
+import { readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { appendFeedback, readFeedback } from "../feedback/capture";
+import { assessIntake } from "../intake/missing-fields";
+import { checkReview, recordReview } from "../review/guard";
+import { resume, writeCheckpoint } from "../state/checkpoint";
+import type { Clock } from "../util/clock";
+import { validateProject } from "../validate/project";
+import { GOLDEN_FILES, readJsonFile } from "./workspace";
+
+export interface StepResult { readonly step: string; readonly ok: boolean; readonly detail?: string }
+
+const AUTHOR = "research-author";
+const REVIEWER = "independent-reviewer";
+
+function attempt(step: string, fn: () => boolean | string): StepResult {
+  try {
+    const r = fn();
+    return r === true ? { step, ok: true } : { step, ok: false, detail: r === false ? "check failed" : r };
+  } catch (e) {
+    return { step, ok: false, detail: (e as Error).message };
+  }
+}
+
+const review = (reviewer: string, clock: Clock) => ({
+  artifact: "brief.md", author: AUTHOR, reviewer, verdict: "approve", findings: [],
+  reviewed_at: clock().toISOString(),
+});
+
+/** Runs the M0 vertical slice against a workspace copy of a golden fixture. */
+export function runGoldenSteps(work: string, clock: Clock): StepResult[] {
+  const project = String(readJsonFile<{ project?: unknown }>(join(work, "context.json")).project);
+  return [
+    attempt("intake", () => {
+      const a = assessIntake(readJsonFile(join(work, "context.json")));
+      return a.complete || `missing: ${[...a.missing, ...a.errors].join(", ")}`;
+    }),
+    attempt("validate", () => {
+      const r = validateProject(work);
+      return r.ok || r.issues.filter((i) => i.severity === "error").map((i) => i.code).join(", ");
+    }),
+    attempt("independent-review", () => {
+      const r = recordReview(work, review(REVIEWER, clock));
+      return r.ok || r.issues.map((i) => i.code).join(", ");
+    }),
+    attempt("self-review-rejected", () =>
+      checkReview(work, review(AUTHOR, clock)).some((i) => i.code === "SELF_REVIEW")),
+    attempt("feedback", () => {
+      appendFeedback(join(work, "feedback.jsonl"), {
+        loop: "fast", kind: "outcome", scope: `project:${project}`, summary: "M0 slice completed",
+        provenance: { actor: "agent:supervisor", evidence: ["test:eval-golden"] },
+      }, clock);
+      return readFeedback(join(work, "feedback.jsonl")).length === 1;
+    }),
+    attempt("checkpoint-resume", () => {
+      writeCheckpoint(work, "reviewed", [...GOLDEN_FILES, "reviews.jsonl", "feedback.jsonl"], clock);
+      const r = resume(work);
+      return r.status === "ok" || r.status;
+    }),
+    attempt("stale-detected", () => {
+      writeFileSync(join(work, "brief.md"), `${readFileSync(join(work, "brief.md"), "utf8")}\n`);
+      return resume(work).status === "stale";
+    }),
+  ];
+}

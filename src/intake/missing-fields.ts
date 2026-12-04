@@ -1,0 +1,61 @@
+import {
+  CRITICAL_FIELDS, ResearchContextDraft, type CriticalField, type ResearchContextDraft as Draft,
+} from "../schemas/context";
+import type { RESEARCH_TYPES } from "../schemas/context";
+
+type ResearchTypeName = (typeof RESEARCH_TYPES)[number];
+
+const TYPE_SIGNALS: ReadonlyArray<readonly [ResearchTypeName, RegExp]> = [
+  ["usability", /\busability\b|\busability test/i],
+  ["survey", /\bsurvey|questionnaire/i],
+  ["accessibility", /\baccessib|\bwcag\b|screen reader/i],
+  ["analytics", /\banalytics\b|\bfunnel\b|\bcohort\b/i],
+  ["diary", /\bdiary\b|experience sampling/i],
+  ["discovery", /\bdiscovery\b|\bexplore how\b|contextual inquiry/i],
+  ["evaluative", /\bevaluat|concept test/i],
+  ["generative", /\bgenerative\b|\bideation\b/i],
+];
+
+function isPresent(value: unknown): boolean {
+  if (value === undefined || value === null) return false;
+  if (typeof value === "string") return value.trim().length > 0;
+  if (Array.isArray(value)) return value.some((v) => typeof v === "string" && v.trim().length > 0);
+  return true;
+}
+
+export function missingCriticalFields(draft: Partial<Draft>): CriticalField[] {
+  return CRITICAL_FIELDS.filter((f) => !isPresent(draft[f]));
+}
+
+/** Keyword classification. Returns undefined rather than guessing. */
+export function classifyResearchType(text: string): ResearchTypeName | undefined {
+  const hits = TYPE_SIGNALS.filter(([, re]) => re.test(text)).map(([t]) => t);
+  if (hits.length === 0) return undefined;
+  return hits.length === 1 ? hits[0] : "mixed-methods";
+}
+
+export interface IntakeAssessment {
+  readonly complete: boolean;
+  readonly missing: readonly CriticalField[];
+  readonly errors: readonly string[];
+  readonly suggested_research_type?: ResearchTypeName;
+}
+
+export function assessIntake(input: unknown): IntakeAssessment {
+  const parsed = ResearchContextDraft.safeParse(input);
+  if (!parsed.success) {
+    const errors = parsed.error.issues.map((i) => `${i.path.join(".") || "(root)"}: ${i.message}`);
+    return { complete: false, missing: [], errors };
+  }
+  const draft = parsed.data;
+  const missing = missingCriticalFields(draft);
+  const suggestion = draft.research_type
+    ? undefined
+    : classifyResearchType([draft.product, ...(draft.research_questions ?? [])].join(" "));
+  return {
+    complete: missing.length === 0,
+    missing,
+    errors: [],
+    ...(suggestion ? { suggested_research_type: suggestion } : {}),
+  };
+}

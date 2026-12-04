@@ -1,0 +1,9 @@
+{
+  "name": "sensai-uiux",
+  "version": "0.1.0",
+  "description": "Evidence-driven UI/UX research: adaptive intake, research briefs, evidence validation, independent review and governed feedback loops.",
+  "author": { "name": "sensai-0x0" },
+  "repository": "https://github.com/sensai-0x0/sensai-ux",
+  "license": "UNLICENSED",
+  "keywords": ["ux-research", "user-research", "personas", "surveys", "evidence"]
+}
