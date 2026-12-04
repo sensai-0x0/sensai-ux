@@ -45,6 +45,8 @@ export function runGoldenSteps(work: string, clock: Clock): StepResult[] {
     }),
     attempt("self-review-rejected", () =>
       checkReview(work, review(AUTHOR, clock)).some((i) => i.code === "SELF_REVIEW")),
+    attempt("namespaced-self-review-rejected", () =>
+      checkReview(work, review(`sensai-uiux:${AUTHOR}@sonnet`, clock)).some((i) => i.code === "SELF_REVIEW")),
     attempt("feedback", () => {
       appendFeedback(join(work, "feedback.jsonl"), {
         loop: "fast", kind: "outcome", scope: `project:${project}`, summary: "M0 slice completed",

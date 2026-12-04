@@ -4,6 +4,7 @@ import { Checkpoint } from "../schemas/checkpoint";
 import { resume, writeCheckpoint } from "../state/checkpoint";
 import { systemClock, type Clock } from "../util/clock";
 import { EXIT, main, processIo, type Io } from "./io";
+import { usageLine } from "./usage";
 
 const ARTIFACTS = ["context.json", "evidence.json", "brief.md", "reviews.jsonl", "feedback.jsonl"];
 const STEPS = Checkpoint.shape.step.options;
@@ -32,7 +33,7 @@ export function run(args: readonly string[], io: Io = processIo, clock: Clock = 
     io.stderr((e as Error).message);
     return EXIT.fail;
   }
-  io.stderr("usage: checkpoint write <dir> <step> | checkpoint resume <dir>");
+  io.stderr(usageLine("checkpoint"));
   return EXIT.usage;
 }
 

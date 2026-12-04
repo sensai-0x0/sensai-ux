@@ -55,3 +55,14 @@ describe("assessIntake", () => {
     expect(a.errors.length).toBeGreaterThan(0);
   });
 });
+
+describe("review L2: intake agrees with full validation", () => {
+  test("a blank list item is not complete", () => {
+    const a = assessIntake({
+      project: "p", product: "x", decision: "d", research_questions: ["q", ""], audience: ["a"],
+      research_type: "survey", constraints: ["c"], privacy_posture: "pp",
+    });
+    expect(a.complete).toBe(false);
+    expect(a.errors.join(" ")).toContain("research_questions");
+  });
+});

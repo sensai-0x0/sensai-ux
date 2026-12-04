@@ -1,25 +1,44 @@
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
-import { join, relative, resolve } from "node:path";
-import { Checkpoint } from "../schemas/checkpoint";
+import { isAbsolute, join, relative, resolve } from "node:path";
+import { Checkpoint, type CheckpointArtifact } from "../schemas/checkpoint";
 import { systemClock, type Clock } from "../util/clock";
 
+/**
+ * Resumable checkpoints (CA-05). The hash detects corruption and accidental or naive edits.
+ * It is NOT tamper-proof against an actor who can rewrite files and recompute hashes:
+ * that needs a keyed MAC or a hash chain held outside the agent's write scope (M4).
+ */
 export const CHECKPOINT_DIR = ".checkpoints";
 type Step = Checkpoint["step"];
 
 export type ResumeResult =
   | { status: "empty" }
   | { status: "ok"; checkpoint: Checkpoint }
-  | { status: "tampered"; file: string }
+  | { status: "tampered"; file: string; reason: string }
   | { status: "stale"; checkpoint: Checkpoint; changed: string[] };
 
 const sha256 = (data: string | Buffer) => createHash("sha256").update(data).digest("hex");
+const CHECKPOINT_FILE = /^(\d{4})-[a-z]+\.json$/;
+
+function insideProject(dir: string, rel: string): string | undefined {
+  const abs = resolve(dir, rel);
+  const r = relative(resolve(dir), abs);
+  return r === "" || r.startsWith("..") || isAbsolute(r) ? undefined : abs;
+}
 
 function safePath(dir: string, rel: string): string {
-  const abs = resolve(dir, rel);
-  if (relative(resolve(dir), abs).startsWith("..")) throw new Error(`artifact "${rel}" is outside the project`);
+  const abs = insideProject(dir, rel);
+  if (!abs) throw new Error(`artifact "${rel}" is outside the project`);
   if (!existsSync(abs)) throw new Error(`artifact "${rel}" does not exist`);
   return abs;
+}
+
+function fingerprint(abs: string, rel: string): CheckpointArtifact {
+  const data = readFileSync(abs);
+  return rel.endsWith(".jsonl")
+    ? { path: rel, sha256: sha256(data), bytes: data.length }
+    : { path: rel, sha256: sha256(data) };
 }
 
 const contentHash = (cp: Omit<Checkpoint, "hash">) =>
@@ -34,17 +53,20 @@ function projectSlug(dir: string): string {
 function listCheckpoints(dir: string): string[] {
   const cpDir = join(dir, CHECKPOINT_DIR);
   if (!existsSync(cpDir)) return [];
-  return readdirSync(cpDir).filter((f) => /^\d{4}-[a-z]+\.json$/.test(f)).sort();
+  return readdirSync(cpDir).filter((f) => CHECKPOINT_FILE.test(f)).sort();
 }
 
-/** Hashes the named artifacts and writes the next numbered checkpoint (CA-05). */
+const nextSeq = (files: readonly string[]) =>
+  String(files.reduce((max, f) => Math.max(max, Number(CHECKPOINT_FILE.exec(f)?.[1] ?? 0)), 0) + 1).padStart(4, "0");
+
+/** Hashes the named artifacts and writes the next numbered checkpoint. */
 export function writeCheckpoint(dir: string, step: Step, artifacts: readonly string[], clock: Clock = systemClock): Checkpoint {
-  const entries = artifacts.map((p) => ({ path: p, sha256: sha256(readFileSync(safePath(dir, p))) }));
+  const entries = artifacts.map((p) => fingerprint(safePath(dir, p), p));
   const body = { project: projectSlug(dir), step, created_at: clock().toISOString(), artifacts: entries };
   const cp = Checkpoint.parse({ ...body, hash: contentHash(body) });
-  const seq = String(listCheckpoints(dir).length + 1).padStart(4, "0");
   mkdirSync(join(dir, CHECKPOINT_DIR), { recursive: true });
-  writeFileSync(join(dir, CHECKPOINT_DIR, `${seq}-${step}.json`), `${JSON.stringify(cp, null, 2)}\n`, { flag: "wx" });
+  const file = `${nextSeq(listCheckpoints(dir))}-${step}.json`;
+  writeFileSync(join(dir, CHECKPOINT_DIR, file), `${JSON.stringify(cp, null, 2)}\n`, { flag: "wx" });
   return cp;
 }
 
@@ -57,14 +79,34 @@ function loadIntact(path: string): Checkpoint | undefined {
   }
 }
 
-/** Resumes from the latest checkpoint; refuses tampered or stale state rather than guessing. */
+function artifactUnchanged(dir: string, a: CheckpointArtifact): boolean {
+  const abs = insideProject(dir, a.path);
+  if (!abs || !existsSync(abs)) return false;
+  const data = readFileSync(abs);
+  const slice = a.bytes === undefined ? data : data.subarray(0, a.bytes);
+  return (a.bytes === undefined || data.length >= a.bytes) && sha256(slice) === a.sha256;
+}
+
+function currentProject(dir: string): string | undefined {
+  try {
+    return projectSlug(dir);
+  } catch {
+    return undefined;
+  }
+}
+
+/** Resumes from the latest checkpoint; refuses corrupt, foreign or stale state rather than guessing. */
 export function resume(dir: string): ResumeResult {
   const latest = listCheckpoints(dir).at(-1);
   if (!latest) return { status: "empty" };
   const cp = loadIntact(join(dir, CHECKPOINT_DIR, latest));
-  if (!cp) return { status: "tampered", file: latest };
-  const changed = cp.artifacts
-    .filter((a) => !existsSync(join(dir, a.path)) || sha256(readFileSync(join(dir, a.path))) !== a.sha256)
-    .map((a) => a.path);
+  if (!cp) return { status: "tampered", file: latest, reason: "hash or schema mismatch" };
+  if (cp.artifacts.some((a) => !insideProject(dir, a.path))) {
+    return { status: "tampered", file: latest, reason: "artifact path outside the project" };
+  }
+  if (cp.project !== currentProject(dir)) {
+    return { status: "tampered", file: latest, reason: "checkpoint belongs to a different project" };
+  }
+  const changed = cp.artifacts.filter((a) => !artifactUnchanged(dir, a)).map((a) => a.path);
   return changed.length > 0 ? { status: "stale", checkpoint: cp, changed } : { status: "ok", checkpoint: cp };
 }

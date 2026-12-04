@@ -1,6 +1,7 @@
 import { error, type Issue } from "./issue";
-import { parseFrontMatter, splitSections, type Section } from "./markdown";
+import { parseFrontMatter, preamble, splitSections, type Line, type Section } from "./markdown";
 import { hasCitation, stripCitations } from "./citations";
+import { hasNumber, hasQuote, hasReportedSpeech } from "./claims";
 
 export { parseFrontMatter, splitSections } from "./markdown";
 
@@ -11,14 +12,12 @@ export const REQUIRED_SECTIONS = [
 
 export const REQUIRED_FRONTMATTER = ["project", "artifact", "version", "author", "derived_from"] as const;
 
-/** Sections whose every bullet is a claim and must cite evidence. */
+/** Sections whose every non-blank line is a claim and must cite evidence. */
 const CITED_SECTIONS = new Set(["Decision", "Audience", "Evidence", "Assumptions"]);
-/** Sections that hold questions, not claims. */
-const UNCHECKED_SECTIONS = new Set(["Open questions"]);
-
-const NUMBER = /\d/;
-const QUOTE = /["“][^"”]{2,}["”]/;
-const BULLET = /^\s*(?:[-*]|\d+\.)\s+\S/;
+const QUESTION_SECTION = "Open questions";
+const QUESTION_BULLET = /^\s*(?:[-*]|\d+\.)\s+\S.*\?\s*$/;
+const HEADING = /^#{1,6}\s/;
+const TITLE = /^#\s+\S/;
 
 function frontMatterIssues(text: string): Issue[] {
   const fm = parseFrontMatter(text);
@@ -27,36 +26,51 @@ function frontMatterIssues(text: string): Issue[] {
     .map((k) => error("FRONTMATTER_FIELD", `front-matter is missing "${k}"`, 1));
 }
 
-function structureIssues(sections: readonly Section[]): Issue[] {
-  const titles = sections.map((s) => s.title);
-  const missing = REQUIRED_SECTIONS.filter((r) => !titles.includes(r))
-    .map((r) => error("SECTION_MISSING", `missing section "## ${r}"`));
-  const present = titles.filter((t) => (REQUIRED_SECTIONS as readonly string[]).includes(t));
-  const expected = REQUIRED_SECTIONS.filter((r) => present.includes(r));
-  const ordered = present.every((t, i) => t === expected[i]);
-  return ordered ? missing : [...missing, error("SECTION_ORDER", `sections must be in order: ${REQUIRED_SECTIONS.join(", ")}`)];
+function preambleIssues(lines: readonly Line[]): Issue[] {
+  const content = lines.filter((l) => l.text.trim() !== "");
+  return content.flatMap((l, i) => (i === 0 && TITLE.test(l.text) ? [] : [
+    error("PREAMBLE_CONTENT", "only a single # title may precede the first section", l.line),
+  ]));
 }
 
-function claimIssues(section: Section): Issue[] {
-  if (UNCHECKED_SECTIONS.has(section.title)) return [];
-  return section.lines.flatMap(({ text, line }) => {
-    if (text.trim() === "" || hasCitation(text)) return [];
-    const bare = stripCitations(text);
-    if (CITED_SECTIONS.has(section.title) && BULLET.test(text)) {
-      return [error("CLAIM_UNCITED", `"${section.title}" claim has no evidence citation`, line)];
-    }
-    if (NUMBER.test(bare)) return [error("NUMBER_UNCITED", "number without an evidence citation", line)];
-    if (QUOTE.test(bare)) return [error("QUOTE_UNCITED", "quotation without an evidence citation", line)];
-    return [];
-  });
+function structureIssues(sections: readonly Section[]): Issue[] {
+  const titles = sections.map((s) => s.title);
+  const known = (t: string) => (REQUIRED_SECTIONS as readonly string[]).includes(t);
+  const unknown = sections.filter((s) => !known(s.title))
+    .map((s) => error("SECTION_UNKNOWN", `unexpected section "## ${s.title}"`, s.line));
+  const missing = REQUIRED_SECTIONS.filter((r) => !titles.includes(r))
+    .map((r) => error("SECTION_MISSING", `missing section "## ${r}"`));
+  const present = titles.filter(known);
+  const expected = REQUIRED_SECTIONS.filter((r) => present.includes(r));
+  const ordered = present.length === expected.length && present.every((t, i) => t === expected[i]);
+  const order = ordered ? [] : [error("SECTION_ORDER", `sections must appear once, in order: ${REQUIRED_SECTIONS.join(", ")}`)];
+  return [...unknown, ...missing, ...order];
 }
+
+function lineIssue(title: string, { text, line }: Line): Issue[] {
+  if (HEADING.test(text)) return [error("HEADING_UNEXPECTED", "sub-headings are not allowed in a brief", line)];
+  if (title === QUESTION_SECTION) {
+    return QUESTION_BULLET.test(text) ? [] : [error("OPEN_QUESTION_FORMAT", "Open questions holds only bullets ending in ?", line)];
+  }
+  if (hasCitation(text)) return [];
+  if (CITED_SECTIONS.has(title)) return [error("CLAIM_UNCITED", `"${title}" claim has no evidence citation`, line)];
+  const bare = stripCitations(text);
+  if (hasNumber(bare)) return [error("NUMBER_UNCITED", "number without an evidence citation", line)];
+  if (hasQuote(bare)) return [error("QUOTE_UNCITED", "quotation without an evidence citation", line)];
+  if (hasReportedSpeech(bare)) return [error("SPEECH_UNCITED", "reported speech without an evidence citation", line)];
+  return [];
+}
+
+const sectionIssues = (s: Section): Issue[] =>
+  s.lines.filter((l) => l.text.trim() !== "").flatMap((l) => lineIssue(s.title, l));
 
 /** Deterministic structural and citation checks for a research brief. */
 export function validateBrief(text: string): Issue[] {
   const sections = splitSections(text);
   return [
     ...frontMatterIssues(text),
+    ...preambleIssues(preamble(text)),
     ...structureIssues(sections),
-    ...sections.flatMap(claimIssues),
+    ...sections.flatMap(sectionIssues),
   ];
 }

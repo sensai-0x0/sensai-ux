@@ -1,11 +1,12 @@
 import { validateProject } from "../validate/project";
 import { formatIssue } from "./format";
 import { EXIT, main, processIo, type Io } from "./io";
+import { usageLine } from "./usage";
 
 export function run(args: readonly string[], io: Io = processIo): number {
   const [dir] = args;
   if (!dir) {
-    io.stderr("usage: validate <research/project-dir>");
+    io.stderr(usageLine("validate"));
     return EXIT.usage;
   }
   const r = validateProject(dir);

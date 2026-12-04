@@ -6,14 +6,17 @@ description: Adaptive UX-research intake. Turns a product description into a val
 # Intake
 
 ## Steps
-1. Extract what the description states into a draft `context.json` matching `ResearchContext`
-   (`src/schemas/context.ts`). Leave a field out when the description does not state it — never guess.
+1. Extract what the description states into a draft `research/<project>/context.json` matching
+   `ResearchContext` (`src/schemas/context.ts`). `project` is a lowercase slug. Leave a field out when
+   the description does not state it — never guess.
 2. Run `bun "${CLAUDE_PLUGIN_ROOT}/src/cli/intake.ts" research/<project>/context.json`.
-   It prints the classified research type and the list of missing critical fields.
-3. Ask the user only for those fields, in one message. Merge the answers, re-run step 2 until the
-   missing list is empty.
-4. Record the user's answers as `fast` loop `correction` events if they change something you drafted.
+   It prints `{ complete, missing, errors, suggested_research_type? }`.
+   Exit codes: `0` complete, `3` fields missing, `1` invalid draft (fix `errors`), `64` usage.
+3. Ask the user only for the `missing` fields, in one message. Offer `suggested_research_type` as a
+   suggestion, not a decision. Merge the answers and re-run step 2 until it exits `0`.
+4. If an answer changes something you drafted, record it as a fast-loop `correction` event
+   (see `/sensai-uiux:start` step 5).
 
 ## Never
 - Invent audience, metrics, evidence or constraints.
-- Ask for optional fields when critical ones are complete.
+- Ask for optional fields while critical ones are missing.

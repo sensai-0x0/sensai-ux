@@ -1,15 +1,26 @@
 {
-  "description": "sensai-uiux: validate research artifacts on write (exit 2 feeds problems back to Claude)",
+  "description": "sensai-uiux: protect append-only research history, validate research artifacts on write and before stopping (exit 2 feeds problems back to Claude). Disable with SENSAI_UIUX_HOOKS_DISABLED=1.",
   "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Write|Edit|MultiEdit|NotebookEdit|Bash",
+        "hooks": [
+          { "type": "command", "command": "bun \"${CLAUDE_PLUGIN_ROOT}/src/cli/hook-guard.ts\"", "timeout": 10 }
+        ]
+      }
+    ],
     "PostToolUse": [
       {
         "matcher": "Write|Edit|MultiEdit",
         "hooks": [
-          {
-            "type": "command",
-            "command": "bun \"${CLAUDE_PLUGIN_ROOT}/src/cli/hook-validate.ts\"",
-            "timeout": 30
-          }
+          { "type": "command", "command": "bun \"${CLAUDE_PLUGIN_ROOT}/src/cli/hook-validate.ts\"", "timeout": 30 }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          { "type": "command", "command": "bun \"${CLAUDE_PLUGIN_ROOT}/src/cli/hook-stop.ts\"", "timeout": 60 }
         ]
       }
     ]

@@ -76,3 +76,13 @@ describe("activeFeedback", () => {
     expect(activeFeedback(readFeedback(file())).map((e) => e.id)).toEqual(["F2"]);
   });
 });
+
+describe("review M3: appending after a missing trailing newline", () => {
+  test("keeps the log parseable", () => {
+    fresh();
+    appendFeedback(file(), input(), fixedClock());
+    writeFileSync(file(), readFileSync(file(), "utf8").trimEnd());
+    appendFeedback(file(), input(), fixedClock());
+    expect(readFeedback(file())).toHaveLength(2);
+  });
+});

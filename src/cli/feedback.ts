@@ -2,13 +2,14 @@ import { join } from "node:path";
 import { appendFeedback } from "../feedback/capture";
 import { systemClock, type Clock } from "../util/clock";
 import { EXIT, main, processIo, type Io } from "./io";
+import { usageLine } from "./usage";
 
 export const FEEDBACK_FILE = "feedback.jsonl";
 
 export function run(args: readonly string[], io: Io = processIo, clock: Clock = systemClock): number {
   const [dir, json] = args;
   if (!dir || !json) {
-    io.stderr("usage: feedback <research/project-dir> '<event json without id/at>'");
+    io.stderr(usageLine("feedback"));
     return EXIT.usage;
   }
   try {

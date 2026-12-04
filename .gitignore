@@ -3,4 +3,4 @@ coverage/
 .DS_Store
 research/
 !fixtures/**
-evals/cards/*.tmp
+evals/cards/

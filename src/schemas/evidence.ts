@@ -12,6 +12,9 @@ export const EvidenceItem = z.strictObject({
   summary: NonBlank,
   confidence: z.enum(["low", "medium", "high"]),
   collected_at: IsoDate.optional(),
+}).refine((e) => e.source.startsWith(`${e.kind}:`), {
+  message: "kind must match the source pointer prefix (<kind>:<ref>)",
+  path: ["kind"],
 });
 export type EvidenceItem = z.infer<typeof EvidenceItem>;
 export const EvidenceRegister = z.array(EvidenceItem);

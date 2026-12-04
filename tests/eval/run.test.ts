@@ -55,3 +55,18 @@ describe("runAll", () => {
     expect(gatesPass(runAll(tmp, fixedClock()))).toBe(false);
   });
 });
+
+describe("review L3: the gate cannot pass silently", () => {
+  test("an unreadable evidence register fails the citation gate", () => {
+    tmp = mkdtempSync(join(tmpdir(), "fx-"));
+    cpSync(join(ROOT, "butler"), join(tmp, "f", "butler"), { recursive: true });
+    cpSync(join(ROOT, "sentinel-cyber"), join(tmp, "f", "sentinel-cyber"), { recursive: true });
+    writeFileSync(join(tmp, "f", "butler", "evidence.json"), "{");
+    const card = runAll(join(tmp, "f"), fixedClock());
+    expect(card.gates.find((g) => g.name.startsWith("citation"))?.pass).toBe(false);
+  });
+  test("golden run checks namespaced self-review too", () => {
+    const r = runFixture(join(ROOT, "butler"), fixedClock());
+    expect(r.golden.steps.map((s) => s.step)).toContain("namespaced-self-review-rejected");
+  });
+});

@@ -1,11 +1,12 @@
 import { readFileSync } from "node:fs";
 import { assessIntake } from "../intake/missing-fields";
 import { EXIT, main, processIo, type Io } from "./io";
+import { usageLine } from "./usage";
 
 export function run(args: readonly string[], io: Io = processIo): number {
   const [path] = args;
   if (!path) {
-    io.stderr("usage: intake <context.json>");
+    io.stderr(usageLine("intake"));
     return EXIT.usage;
   }
   let raw: unknown;

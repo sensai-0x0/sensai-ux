@@ -4,6 +4,7 @@ import { ResearchContext } from "../schemas/context";
 import { validateBrief, parseFrontMatter } from "./brief";
 import { validateEvidence } from "./evidence";
 import { error, withFile, type Issue } from "./issue";
+import { validateReviewLog } from "./reviews";
 
 export const PROJECT_FILES = { context: "context.json", evidence: "evidence.json", brief: "brief.md" } as const;
 
@@ -55,6 +56,7 @@ export function validateProject(dir: string): ValidationResult {
       ? validateEvidence(brief.value, ev.value).map((i) => ({ ...i, file: i.code.startsWith("EVIDENCE") ? PROJECT_FILES.evidence : PROJECT_FILES.brief }))
       : []),
     ...(brief.value !== undefined ? lineageIssues(brief.value, ctx.value) : []),
+    ...validateReviewLog(dir),
   ];
   return { ok: !issues.some((i) => i.severity === "error"), issues };
 }

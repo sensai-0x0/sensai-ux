@@ -67,3 +67,26 @@ describe("recordReview", () => {
     expect(() => readFileSync(join(dir, "reviews.jsonl"))).toThrow();
   });
 });
+
+describe("review H3: identity normalisation", () => {
+  test.each([
+    "sensai-uiux:research-author", "claude:research-author", "research_author",
+    "research​-author", "research-author@sonnet", "\"research-author\"", "Research Author",
+  ])("%s is the same identity as research-author", (id) => {
+    expect(sameIdentity(id, "research-author")).toBe(true);
+  });
+  test("distinct agents stay distinct", () => {
+    expect(sameIdentity("sensai-uiux:independent-reviewer", "research-author")).toBe(false);
+  });
+  test("namespaced self-review is rejected", () => {
+    dir = makeProject();
+    expect(checkReview(dir, review({ reviewer: "sensai-uiux:research-author" })).map((i) => i.code)).toContain("SELF_REVIEW");
+  });
+});
+
+describe("review L1: artifact must be a project artifact", () => {
+  test.each(["../../../etc/hosts", "notes.md"])("%s is refused", (artifact) => {
+    dir = makeProject();
+    expect(checkReview(dir, review({ artifact })).map((i) => i.code)).toContain("ARTIFACT_INVALID");
+  });
+});

@@ -62,3 +62,40 @@ describe("resume", () => {
     expect(r.status === "stale" && r.changed).toEqual(["brief.md"]);
   });
 });
+
+describe("review M2: checkpoint hardening", () => {
+  test("appending to a jsonl log after a checkpoint is not stale", () => {
+    dir = makeProject();
+    writeFileSync(join(dir, "feedback.jsonl"), '{"a":1}\n');
+    writeCheckpoint(dir, "feedback", [...ARTIFACTS, "feedback.jsonl"], fixedClock());
+    writeFileSync(join(dir, "feedback.jsonl"), '{"a":1}\n{"a":2}\n');
+    expect(resume(dir).status).toBe("ok");
+  });
+  test("rewriting a jsonl log's existing prefix is stale", () => {
+    dir = makeProject();
+    writeFileSync(join(dir, "feedback.jsonl"), '{"a":1}\n');
+    writeCheckpoint(dir, "feedback", [...ARTIFACTS, "feedback.jsonl"], fixedClock());
+    writeFileSync(join(dir, "feedback.jsonl"), '{"a":9}\n{"a":2}\n');
+    expect(resume(dir).status).toBe("stale");
+  });
+  test("a checkpoint pointing outside the project is refused", () => {
+    dir = makeProject();
+    const cp = writeCheckpoint(dir, "brief", ARTIFACTS, fixedClock());
+    const forged = { ...cp, artifacts: [{ path: "../../etc/hosts", sha256: "a".repeat(64) }] };
+    writeFileSync(join(dir, CHECKPOINT_DIR, "0002-brief.json"), JSON.stringify(forged));
+    expect(resume(dir).status).toBe("tampered");
+  });
+  test("a checkpoint for another project is refused", () => {
+    dir = makeProject();
+    writeCheckpoint(dir, "brief", ARTIFACTS, fixedClock());
+    writeFileSync(join(dir, "context.json"), readFileSync(join(dir, "context.json"), "utf8").replace('"demo"', '"other"'));
+    expect(resume(dir).status).not.toBe("ok");
+  });
+  test("numbering continues after a gap", () => {
+    dir = makeProject();
+    writeCheckpoint(dir, "intake", ["context.json"], fixedClock());
+    writeFileSync(join(dir, CHECKPOINT_DIR, "0005-brief.json"), "{}");
+    writeCheckpoint(dir, "brief", ARTIFACTS, fixedClock());
+    expect(readdirSync(join(dir, CHECKPOINT_DIR))).toContain("0006-brief.json");
+  });
+});

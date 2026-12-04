@@ -13,7 +13,14 @@ export function readJsonl(path: string): unknown[] {
   });
 }
 
-/** Append-only write: existing bytes are never touched. */
+const endsWithNewline = (path: string): boolean => {
+  if (!existsSync(path)) return true;
+  const text = readFileSync(path, "utf8");
+  return text.length === 0 || text.endsWith("\n");
+};
+
+/** Append-only write: existing bytes are never touched; a missing trailing newline is repaired by prefixing one. */
 export function appendJsonl(path: string, value: unknown): void {
-  appendFileSync(path, `${JSON.stringify(value)}\n`, "utf8");
+  const prefix = endsWithNewline(path) ? "" : "\n";
+  appendFileSync(path, `${prefix}${JSON.stringify(value)}\n`, "utf8");
 }

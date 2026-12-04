@@ -1,5 +1,5 @@
 import {
-  CRITICAL_FIELDS, ResearchContextDraft, type CriticalField, type ResearchContextDraft as Draft,
+  CRITICAL_FIELDS, ResearchContext, ResearchContextDraft, type CriticalField, type ResearchContextDraft as Draft,
 } from "../schemas/context";
 import type { RESEARCH_TYPES } from "../schemas/context";
 
@@ -34,6 +34,12 @@ export function classifyResearchType(text: string): ResearchTypeName | undefined
   return hits.length === 1 ? hits[0] : "mixed-methods";
 }
 
+/** Once nothing is missing, the draft must also satisfy the full schema (no blank list items). */
+function strictErrors(draft: Draft): string[] {
+  const r = ResearchContext.safeParse(draft);
+  return r.success ? [] : r.error.issues.map((i) => `${i.path.join(".")}: ${i.message}`);
+}
+
 export interface IntakeAssessment {
   readonly complete: boolean;
   readonly missing: readonly CriticalField[];
@@ -49,13 +55,14 @@ export function assessIntake(input: unknown): IntakeAssessment {
   }
   const draft = parsed.data;
   const missing = missingCriticalFields(draft);
+  const fullErrors = missing.length === 0 ? strictErrors(draft) : [];
   const suggestion = draft.research_type
     ? undefined
     : classifyResearchType([draft.product, ...(draft.research_questions ?? [])].join(" "));
   return {
-    complete: missing.length === 0,
+    complete: missing.length === 0 && fullErrors.length === 0,
     missing,
-    errors: [],
+    errors: fullErrors,
     ...(suggestion ? { suggested_research_type: suggestion } : {}),
   };
 }

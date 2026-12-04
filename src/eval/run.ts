@@ -11,7 +11,7 @@ export interface FixtureResult {
   readonly version: number;
   readonly golden: { readonly ok: boolean; readonly steps: readonly StepResult[] };
   readonly bad: BadResult;
-  readonly citations: { readonly total: number; readonly resolved: number };
+  readonly citations: { readonly total: number; readonly resolved: number; readonly error?: string };
 }
 
 export interface Gate { readonly name: string; readonly pass: boolean; readonly value: string }
@@ -28,8 +28,8 @@ function citationStats(fixtureDir: string): FixtureResult["citations"] {
     const ids = new Set(readJsonFile<Array<{ id: string }>>(join(fixtureDir, "evidence.json")).map((e) => e.id));
     const cited = citedIds(readFileSync(join(fixtureDir, "brief.md"), "utf8"));
     return { total: cited.length, resolved: cited.filter((c) => ids.has(c)).length };
-  } catch {
-    return { total: 0, resolved: 0 };
+  } catch (e) {
+    return { total: 0, resolved: 0, error: (e as Error).message };
   }
 }
 
@@ -58,7 +58,8 @@ export function runAll(fixturesRoot: string, clock: Clock): EvalCard {
   const rejected = fixtures.filter((f) => f.bad.rejected).length;
   const total = fixtures.reduce((s, f) => s + f.citations.total, 0);
   const resolved = fixtures.reduce((s, f) => s + f.citations.resolved, 0);
-  const validity = total === 0 ? 0 : resolved / total;
+  const unreadable = fixtures.some((f) => f.citations.error !== undefined);
+  const validity = total === 0 || unreadable ? 0 : resolved / total;
   return {
     created_at: clock().toISOString(),
     fixtures,
