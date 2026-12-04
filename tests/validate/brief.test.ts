@@ -52,8 +52,8 @@ describe("validateBrief", () => {
   test("uncited quote", () => {
     expect(codes(GOOD_BRIEF.replace("Moderated usability sessions.", 'A user said "I hate this".'))).toContain("QUOTE_UNCITED");
   });
-  test("numbers in Open questions are allowed (they are questions, not claims)", () => {
-    expect(codes(GOOD_BRIEF.replace("current completion rate?", "completion rate above 50%?"))).toEqual([]);
+  test("uncited numbers in Open questions are rejected (re-review: questions can presuppose claims)", () => {
+    expect(codes(GOOD_BRIEF.replace("current completion rate?", "completion rate above 50%?"))).toContain("NUMBER_UNCITED");
   });
   test("version numbers in front-matter are not claims", () => {
     expect(codes(GOOD_BRIEF.replace("version: 1", "version: 12"))).toEqual([]);

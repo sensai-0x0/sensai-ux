@@ -1,21 +1,17 @@
 import { EXIT, processIo, type Io } from "./io";
 import { hooksDisabled, parseHookInput, readStdin, type Env } from "./hook-input";
+import { isHistoryPath } from "./protected-paths";
+import { shellWriteTargets } from "./shell-writes";
 
-/** Append-only research history: feedback/review logs and checkpoints (CA-04, CA-05). */
-const PROTECTED = /(?:^|[\\/])research[\\/][^\\/]+[\\/](?:[^\\/]+\.jsonl|\.checkpoints[\\/][^\\/]+)$/;
-const PROTECTED_IN_COMMAND = /research\/[^\s/]+\/(?:\S+\.jsonl|\.checkpoints\/\S*)/;
-const SHELL_WRITE = /(>>?|\btee\b|\bsed\s+-i|\brm\b|\bmv\b|\bcp\b|\btruncate\b)/;
 const EDIT_TOOLS = new Set(["Write", "Edit", "MultiEdit", "NotebookEdit"]);
 
 function violation(tool: string | undefined, file: unknown, command: unknown): string | undefined {
-  if (tool && EDIT_TOOLS.has(tool) && typeof file === "string" && PROTECTED.test(file)) return file;
-  if (tool === "Bash" && typeof command === "string" && SHELL_WRITE.test(command)) {
-    return PROTECTED_IN_COMMAND.exec(command)?.[0];
-  }
+  if (tool && EDIT_TOOLS.has(tool) && typeof file === "string" && isHistoryPath(file)) return file;
+  if (tool === "Bash" && typeof command === "string") return shellWriteTargets(command)[0];
   return undefined;
 }
 
-/** PreToolUse hook: denies direct edits to append-only research history. Exit 2 blocks the call. */
+/** PreToolUse hook: denies direct edits to append-only research history (CA-04, CA-05). Exit 2 blocks. */
 export function run(stdin: string, io: Io = processIo, env: Env = process.env): number {
   if (hooksDisabled(env)) return EXIT.ok;
   const input = parseHookInput(stdin);

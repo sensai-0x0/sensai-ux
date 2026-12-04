@@ -36,7 +36,7 @@ describe("review M5: numbers, quotes and reported speech", () => {
   test.each([
     ["number words", "Seventy percent of admins churn."],
     ["single-quoted speech", "One admin said 'this is broken'."],
-    ["curly single quotes", "Feedback was ‘too slow’ overall."],
+    ["curly single quotes", "Feedback was ‘far too slow’ overall."],
     ["blockquote", "> I never finish onboarding"],
     ["reported speech", "An admin told us onboarding is confusing."],
   ])("%s without citation is rejected", (_n, line) => {

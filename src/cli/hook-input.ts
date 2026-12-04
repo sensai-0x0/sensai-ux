@@ -4,6 +4,7 @@ export interface HookInput {
   readonly tool_name?: string;
   readonly tool_input?: { readonly file_path?: unknown; readonly command?: unknown };
   readonly stop_hook_active?: boolean;
+  readonly session_id?: string;
 }
 
 /** Parses a hook payload; undefined on malformed input (callers fail open). */

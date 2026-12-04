@@ -64,11 +64,13 @@ describe("PostToolUse hook (review M4)", () => {
 });
 
 describe("Stop hook sweep (review M4)", () => {
-  test("blocks stop when any research project is invalid", () => {
+  test("blocks stop when a research project written this session is invalid", () => {
     const proj = research({ "context.json": JSON.stringify(CONTEXT), "evidence.json": JSON.stringify(GOOD_EVIDENCE),
       "brief.md": GOOD_BRIEF.replace("[E2]", "[E9]") });
+    const env = { CLAUDE_PROJECT_DIR: root, SENSAI_UIUX_STATE_DIR: join(root, ".state") };
+    hook(JSON.stringify({ session_id: "s", tool_input: { file_path: join(proj, "brief.md") } }), captureIo(), env);
     const io = captureIo();
-    expect(stop(JSON.stringify({ stop_hook_active: false }), io, { CLAUDE_PROJECT_DIR: root })).toBe(2);
+    expect(stop(JSON.stringify({ session_id: "s", stop_hook_active: false }), io, env)).toBe(2);
     expect(io.err()).toContain(join("research", "demo"));
   });
   test("passes when all projects are valid", () => {
