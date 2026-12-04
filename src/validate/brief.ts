@@ -63,7 +63,8 @@ function structureIssues(sections: readonly Section[]): Issue[] {
   return [...unknown, ...missing, ...order];
 }
 
-function claimIssue(title: string, { text, line }: Claim): Issue[] {
+function claimIssue(title: string, { text, line, header }: Claim): Issue[] {
+  if (header) return evidenceNeeded(text, line);
   if (HEADING.test(text)) return [error("HEADING_UNEXPECTED", "sub-headings are not allowed in a brief", line)];
   if (QUESTION_SECTIONS.has(title) && !QUESTION_BULLET.test(text)) {
     const code = title === "Open questions" ? "OPEN_QUESTION_FORMAT" : "QUESTION_FORMAT";

@@ -32,13 +32,16 @@ The v2 brief says to prefer deterministic validation over LLM judgement, and to 
 | Invented people described without numbers, quotes or speech verbs (e.g. "Alice, a senior developer, abandoned the task") pass | Independent reviewer; participant register cross-check (M1) |
 | Identities are self-asserted strings | Authenticated approvals (M3/M4) |
 | Checkpoints and logs are not tamper-proof; deleting the last feedback line lets its id be reused | Hash chain or keyed MAC kept outside the agent's write scope (M4) |
-| Shell-write detection is best-effort: interpreter one-liners (`bun -e`, `python -c`) and `cd` with relative paths are missed | Hash chain (M4) |
+| Shell-write detection is best-effort, and many shell forms are missed: interpreter one-liners (`bun -e`, `python -c`), `cd` with relative paths, `sudo`/absolute-path binaries, `mv <log> elsewhere`, `cp -t`, `find -delete`, `git -C` | Hash chain (M4) |
+| Short invented quotes (under three words, e.g. called it "invisible") pass the quote check | Independent reviewer |
+| An indented continuation line inherits the citation of its bullet | Independent reviewer (citation adequacy) |
 | The Stop sweep covers only projects written through Write or Edit in this session | Hash chain (M4) |
 
 ## Consequences
 
 - The validators are conservative heuristics. They catch:
-  - uncited claims, numbers (digits or words), quotations and reported speech
+  - uncited claims in the cited sections
+  - outside those sections: digits; quantity phrases (number words, "most/many/several/few of", "one/every/each <people>", percent); participant IDs such as P3; quotations of three or more words; blockquotes; reported speech with a speaker
   - unresolved citations
   - assumptions used as evidence
   - structural drift

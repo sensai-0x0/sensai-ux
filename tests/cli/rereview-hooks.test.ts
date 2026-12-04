@@ -107,3 +107,13 @@ describe("N4: relative research paths are validated", () => {
     }
   });
 });
+
+describe("T4: session-state failure never blocks a valid write", () => {
+  test("unwritable state dir", () => {
+    root = mkdtempSync(join(tmpdir(), "t4-"));
+    const dir = project("demo", full());
+    writeFileSync(join(root, "state-is-a-file"), "x");
+    const env = { SENSAI_UIUX_STATE_DIR: join(root, "state-is-a-file", "sub") };
+    expect(hook(JSON.stringify({ session_id: "s", tool_input: { file_path: join(dir, "brief.md") } }), captureIo(), env)).toBe(0);
+  });
+});

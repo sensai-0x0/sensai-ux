@@ -57,9 +57,13 @@ export function run(stdin: string, io: Io = processIo, env: Env = process.env): 
   if (typeof raw !== "string") return EXIT.ok;
   const file = resolve(raw);
   if (!isResearchFile(file) || !existsSync(file)) return EXIT.ok;
-  let errors: string[];
   try {
     recordTouched(env, input?.session_id, dirname(file));
+  } catch (e) {
+    io.stderr(`sensai-uiux: could not record session state (${(e as Error).message}); Stop sweep will skip this project`);
+  }
+  let errors: string[];
+  try {
     errors = errorsFor(file);
   } catch (e) {
     errors = [`validator crashed: ${(e as Error).message}`];
