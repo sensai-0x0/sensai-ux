@@ -1,39 +1,31 @@
 import type { ResearchContext } from "../schemas/context";
 
-export interface Trigger { readonly artifact: string; readonly need: string; readonly pattern: RegExp }
+export interface Trigger {
+  readonly artifact: string;
+  readonly need: string;
+  readonly pattern: RegExp;
+  /** Safety needs (ethics, consent, accessibility) are never suppressed by negation: a false positive costs a document, a false negative costs a safeguard. */
+  readonly safety: boolean;
+}
 
-/** Conditional artifacts, added only when the context states a matching need (independent review M2/M3). */
+const AI = /\b(LLMs?|AI|machine[- ]learning|generative (AI|models?)|model[- ]generated|copilots?|chatbots?|(AI|virtual) assistants?|AI agents?)\b/i;
+const ACCESSIBILITY = /\b(accessibility|a11y|WCAG|screen[- ]readers?|assistive)\b/i;
+const DIARY = /\b(diary|experience sampling|over (several|multiple) (days|weeks)|longitudinal)\b/i;
+const ANALYTICS = /\b(analytics|funnel|cohort analysis|telemetry events?|instrumentation)\b/i;
+const REGULATED = /\b(clinical|HIPAA|medical devices?|regulated research|health ?care|pharma\w*|patients?\s+(?:with|managing|records?|data|safety))\b/i;
+
+/** Conditional artifacts, added only when the context states a matching need. */
 export const CONDITIONAL_TRIGGERS: readonly Trigger[] = [
-  {
-    artifact: "ai-trust-assessment.md",
-    need: "AI or LLM experience",
-    pattern: /\b(LLMs?|AI|machine[- ]learning|generative (AI|models?)|model[- ]generated|copilots?|chatbots?|(AI|virtual) assistants?|AI agents?)\b/i,
-  },
-  {
-    artifact: "accessibility-audit.md",
-    need: "accessibility requirement",
-    pattern: /\b(accessibility|a11y|WCAG|screen[- ]readers?|assistive)\b/i,
-  },
-  {
-    artifact: "diary-protocol.md",
-    need: "behaviour over time",
-    pattern: /\b(diary|experience sampling|over (several|multiple) (days|weeks)|longitudinal)\b/i,
-  },
-  {
-    artifact: "analytics-instrumentation-plan.md",
-    need: "product analytics",
-    pattern: /\b(analytics|funnel|cohort analysis|telemetry events?|instrumentation)\b/i,
-  },
-  {
-    artifact: "regulated-research-protocol.md",
-    need: "regulated or clinical research",
-    pattern: /\b(clinical|HIPAA|medical devices?|regulated research|health ?care|pharma\w*|patients?\s+(?:with|managing|records?|data|safety))\b/i,
-  },
+  { artifact: "ai-trust-assessment.md", need: "AI or LLM experience", pattern: AI, safety: false },
+  { artifact: "accessibility-audit.md", need: "accessibility requirement", pattern: ACCESSIBILITY, safety: true },
+  { artifact: "diary-protocol.md", need: "behaviour over time", pattern: DIARY, safety: false },
+  { artifact: "analytics-instrumentation-plan.md", need: "product analytics", pattern: ANALYTICS, safety: false },
+  { artifact: "regulated-research-protocol.md", need: "regulated or clinical research", pattern: REGULATED, safety: true },
 ];
 
-/** Clauses that negate or exclude ("No AI features", "without analytics") state the absence of a need. */
-const NEGATED_CLAUSE = /\b(no|not|without|never|exclude[sd]?|excluding|none)\b|n't\b/i;
-const CLAUSE_SPLIT = /[.;,]|\bbut\b/i;
+/** A negator governs a term only when it directly precedes it (≤2 words) or the term is declared out of scope. */
+const NEGATOR_BEFORE = /\b(?:no|without|excluding|exclude[sd]?)\s+(?:[\w-]+\s+){0,2}$/i;
+const SCOPED_OUT_AFTER = /^\s*(?:[\w-]+\s+){0,2}(?:is|are)\s+(?:out of scope|not in scope|excluded)\b/i;
 
 /** Every free-text context field, with its path for traceability. */
 export function scannedFields(ctx: ResearchContext): Array<readonly [string, string]> {
@@ -49,7 +41,13 @@ export function scannedFields(ctx: ResearchContext): Array<readonly [string, str
   ];
 }
 
-/** True when a non-negated clause of the text matches the pattern. */
-export function statesNeed(text: string, pattern: RegExp): boolean {
-  return text.split(CLAUSE_SPLIT).some((clause) => !NEGATED_CLAUSE.test(clause) && pattern.test(clause));
+function governedByNegation(text: string, index: number, length: number): boolean {
+  return NEGATOR_BEFORE.test(text.slice(0, index)) || SCOPED_OUT_AFTER.test(text.slice(index + length));
+}
+
+/** True when the text states the trigger's need: some match not governed by a negator (safety needs: any match). */
+export function statesNeed(text: string, trigger: Pick<Trigger, "pattern" | "safety">): boolean {
+  const global = new RegExp(trigger.pattern.source, `${trigger.pattern.flags.replace("g", "")}g`);
+  return [...text.matchAll(global)].some((m) =>
+    trigger.safety || !governedByNegation(text, m.index ?? 0, m[0].length));
 }

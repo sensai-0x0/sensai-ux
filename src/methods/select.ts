@@ -1,6 +1,8 @@
 import { matchResearchTypes } from "../intake/missing-fields";
 import { SINGLE_TYPES, type ResearchContext } from "../schemas/context";
-import { BASELINE_ARTIFACTS, METHOD_CATALOGUE, type MethodSpec, type SingleType } from "./catalogue";
+import {
+  AI_EXPERIENCE_METHODS, BASELINE_ARTIFACTS, METHOD_CATALOGUE, type MethodSpec, type SingleType,
+} from "./catalogue";
 import { CONDITIONAL_TRIGGERS, scannedFields, statesNeed } from "./triggers";
 
 export { BASELINE_ARTIFACTS, METHOD_CATALOGUE } from "./catalogue";
@@ -45,13 +47,25 @@ const methodsFor = (ps: readonly Part[], ctx: ResearchContext): SelectedMethod[]
     ...m, rationale: `${m.name} to ${m.purpose}, informing: ${ctx.decision}`, triggered_by: trigger,
   })));
 
-/** Keyword-triggered artifacts, then non-baseline instruments of selected methods; first trigger wins. */
-function conditionalArtifacts(ctx: ResearchContext, methods: readonly SelectedMethod[]): ConditionalArtifact[] {
+/** Artifacts whose need the context states, with the first field that stated it. */
+function statedNeeds(ctx: ResearchContext): ConditionalArtifact[] {
   const fields = scannedFields(ctx);
-  const byNeed = CONDITIONAL_TRIGGERS.flatMap(({ artifact, need, pattern }) => {
-    const hit = fields.find(([, text]) => statesNeed(text, pattern));
-    return hit ? [{ artifact, need, triggered_by: hit[0] }] : [];
+  return CONDITIONAL_TRIGGERS.flatMap((trigger) => {
+    const hit = fields.find(([, text]) => statesNeed(text, trigger));
+    return hit ? [{ artifact: trigger.artifact, need: trigger.need, triggered_by: hit[0] }] : [];
   });
+}
+
+/** AI-experience methods, when an AI need is stated. */
+function aiMethods(needs: readonly ConditionalArtifact[], ctx: ResearchContext): SelectedMethod[] {
+  const ai = needs.find((n) => n.artifact === "ai-trust-assessment.md");
+  return ai ? AI_EXPERIENCE_METHODS.map((m) => ({
+    ...m, rationale: `${m.name} to ${m.purpose}, informing: ${ctx.decision}`, triggered_by: ai.triggered_by,
+  })) : [];
+}
+
+/** Stated needs, then non-baseline instruments of selected methods; first trigger wins. */
+function conditionalArtifacts(byNeed: readonly ConditionalArtifact[], methods: readonly SelectedMethod[]): ConditionalArtifact[] {
   const baseline = new Set<string>(BASELINE_ARTIFACTS);
   const byMethod = methods.flatMap((m) => m.instruments.filter((i) => !baseline.has(i))
     .map((artifact) => ({ artifact, need: `instrument for ${m.name}`, triggered_by: `method=${m.id}` })));
@@ -69,13 +83,14 @@ export function selectMethods(ctx: ResearchContext): MethodPlan {
       suggested_components: suggestions(ctx),
     };
   }
-  const methods = methodsFor(ps, ctx);
+  const needs = statedNeeds(ctx);
+  const methods = [...methodsFor(ps, ctx), ...aiMethods(needs, ctx)];
   return {
     ok: true,
     research_type: ctx.research_type,
     components: ps.map((p) => p.type),
     methods,
     artifacts: [...BASELINE_ARTIFACTS],
-    conditional_artifacts: conditionalArtifacts(ctx, methods),
+    conditional_artifacts: conditionalArtifacts(needs, methods),
   };
 }

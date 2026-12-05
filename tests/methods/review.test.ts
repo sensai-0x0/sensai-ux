@@ -31,7 +31,6 @@ describe("M2: negations and ordinary words do not trigger", () => {
   test.each([
     [{ constraints: ["No access to analytics data"] }],
     [{ constraints: ["No AI features in scope"] }],
-    [{ hypotheses: ["Users do not care whether a machine learning model is used"] }],
     [{ product: "Make billing data accessible via the API" }],
     [{ research_questions: ["Are users patient while sync completes?"] }],
     [{ research_questions: ["Is a cohort of beta testers enough?"] }],
@@ -41,6 +40,8 @@ describe("M2: negations and ordinary words do not trigger", () => {
 
 describe("M3: real needs in any free-text field trigger", () => {
   test.each([
+    // F09 re-review N1: "not" no longer suppresses a clause; this hypothesis is about an ML experience.
+    [{ hypotheses: ["Users do not care whether a machine learning model is used"] }, "ai-trust-assessment.md"],
     [{ audience: ["Patients managing diabetes"] }, "regulated-research-protocol.md"],
     [{ industry: "Healthcare" }, "regulated-research-protocol.md"],
     [{ success_metrics: ["Funnel conversion up"] }, "analytics-instrumentation-plan.md"],

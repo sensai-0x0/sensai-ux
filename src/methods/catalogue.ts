@@ -31,6 +31,7 @@ export const METHOD_CATALOGUE: Readonly<Record<SingleType, readonly MethodSpec[]
   ],
   usability: [
     method("moderated-usability-test", "Moderated usability testing", "observe task success and friction", "05-usability-test-script.md"),
+    method("unmoderated-usability-test", "Unmoderated usability testing", "measure task success at larger scale", "05-usability-test-script.md"),
     method("heuristic-review", "Heuristic review", "find known usability problems before sessions", "06-analysis-plan.md"),
   ],
   survey: [
@@ -39,6 +40,7 @@ export const METHOD_CATALOGUE: Readonly<Record<SingleType, readonly MethodSpec[]
   ],
   diary: [
     method("diary-study", "Diary study", "capture behaviour over time", "diary-protocol.md"),
+    method("experience-sampling", "Experience sampling", "capture in-the-moment experience", "diary-protocol.md"),
   ],
   analytics: [
     method("funnel-analysis", "Funnel analysis", "locate drop-off", "analytics-instrumentation-plan.md"),
@@ -49,6 +51,13 @@ export const METHOD_CATALOGUE: Readonly<Record<SingleType, readonly MethodSpec[]
     method("assistive-technology-testing", "Assistive-technology testing", "test with screen readers and other AT", "accessibility-audit.md"),
   ],
 };
+
+/** Added when the context states an AI or LLM experience need (methodology row "Evaluate AI experiences"). */
+export const AI_EXPERIENCE_METHODS: readonly MethodSpec[] = [
+  method("trust-calibration-testing", "Trust calibration testing", "check users rely on AI output as much as it deserves", "ai-trust-assessment.md"),
+  method("transparency-testing", "Transparency testing", "check users understand what the AI did and why", "ai-trust-assessment.md"),
+  method("error-recovery-testing", "Error-recovery testing", "check users notice and recover from AI mistakes", "ai-trust-assessment.md"),
+];
 
 /** The fixed baseline set (plans/auto-uiux.md). Always produced. */
 export const BASELINE_ARTIFACTS = [

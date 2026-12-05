@@ -34,15 +34,35 @@ For `mixed-methods`, `components` (at least two single research types) is also c
 
 ## Method selection (M1)
 
-| Research need | Primary methods | Typical artifacts |
+This table is the source of truth for `src/methods/catalogue.ts`, and a test keeps the two in sync. It was approved by the human on 2026-12-05, combining the earlier doc rows with the code catalogue.
+
+| Need (`research_type`) | Research need | Methods, in recommended order |
 |---|---|---|
-| Understand users and context | Stakeholder interviews, contextual inquiry, journey mapping | Brief, interview guide, synthesis |
-| Validate a concept | Concept testing, moderated interviews, card sorting | Test script, findings |
-| Measure usability | Moderated or unmoderated testing, heuristic review | Test script, task matrix, findings |
-| Measure attitudes at scale | Survey, segmentation | Survey instrument, analysis plan |
-| Understand behaviour over time | Diary study, experience sampling | Diary protocol |
-| Assess accessibility | WCAG review, assistive-technology testing | Accessibility checklist |
-| Evaluate AI experiences | Trust, transparency, error-recovery testing | AI UX protocol, trust rubric |
+| `discovery` | Understand users and context | Stakeholder interviews, Contextual inquiry, Journey mapping |
+| `generative` | Uncover needs and generate options | Generative interviews, Co-design workshop |
+| `evaluative` | Validate a concept | Concept testing, Moderated interviews, Card sorting |
+| `usability` | Measure usability | Moderated usability testing, Unmoderated usability testing, Heuristic review |
+| `survey` | Measure attitudes at scale | Survey, Segmentation analysis |
+| `diary` | Understand behaviour over time | Diary study, Experience sampling |
+| `analytics` | Diagnose product analytics | Funnel analysis, Cohort analysis |
+| `accessibility` | Assess accessibility | WCAG review, Assistive-technology testing |
+| `ai-experience` | Evaluate AI experiences (added whenever an AI need is stated) | Trust calibration testing, Transparency testing, Error-recovery testing |
+
+`mixed-methods` combines the rows named in `components`.
+
+### Conditional artifacts
+
+A conditional artifact is added when the context states its need, or when a selected method needs it as an instrument.
+
+| Artifact | Need |
+|---|---|
+| `ai-trust-assessment.md` | AI or LLM experience |
+| `accessibility-audit.md` | Accessibility requirement (safety: never suppressed by negation) |
+| `diary-protocol.md` | Behaviour over time |
+| `analytics-instrumentation-plan.md` | Product analytics |
+| `regulated-research-protocol.md` | Regulated or clinical research (safety: never suppressed by negation) |
+
+A negation suppresses a need only when it governs the term directly: "No AI features", "without analytics", "AI is out of scope".
 
 ## Evidence model
 
