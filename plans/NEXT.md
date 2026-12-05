@@ -1,16 +1,18 @@
 # Next
 
-**F10: audience, sampling and saturation** (M1).
+**F11: survey instrument skill** (M1).
 
-Turn `audience`, `research_type`, the components and the constraints into a deterministic sampling plan:
-- **Qualitative studies:** a minimum sample size, with the cited methodological rule as its rationale, plus saturation criteria.
-- **Surveys:** the target population, the sampling frame, the assumptions behind the margin of error (formula inputs only, never a number we invented), and non-response risks.
-- **Screener:** criteria derived from the audience. They become `02-participant-screener.md` inputs.
+Turn the selected survey method, the research questions, the audience and the decision into a deterministic instrument plan for `04-survey-instrument.md`:
+- **Constructs:** one per research question, traced to `research_questions[i]`.
+- **Items:** question text, response type and scale, each traced to a construct. Deterministic lint rejects leading, double-barrelled and unanswerable wording.
+- **Analysis:** one analysis per item, with its assumptions. Any new methodological rule is proposed to the human before it is used.
+- **Decision:** each item names the decision it informs.
 
 **Acceptance:**
-- Every number in the plan comes from a stated rule or a user input.
-- An unknown population means we ask the user rather than assume.
-- Both fixtures produce the expected `expected-sampling.json`. This needs CA-08 approval.
+- Every item traces to a construct that traces to a research question.
+- No item invents a number or a participant.
+- Unknown scale or analysis choices ask the user rather than assume.
+- Both fixtures produce the expected `expected-instrument.json`. This needs CA-08 approval.
 
 **Follow-ups:**
 - L3: persist the method plan (`research/<p>/methods.json`) and check the brief's Method section against it.

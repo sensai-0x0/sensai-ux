@@ -2,6 +2,8 @@
 
 Newest entries go at the top. Each entry has a timestamp and a commit.
 
+- **2026-12-05** `f241332`: F10 audience, sampling and saturation done. The sampling rules were human-approved on 2026-12-05; every number comes from a cited rule or the user, and an unknown size asks instead of assuming. Fixtures are at v4 with a recorded reason and an independent review. 343 tests, 99.22% lines, eval 2/2 / 2/2 / 100%.
+
 - **2026-12-05** `ad744e3`: F09 method selection done, approved after 4 review rounds. Human decision: the methodology catalogue is the union of the doc and the code, and the doc table is the source of truth, kept in sync by a test. Fixtures are at v3, with CA-08 approval.
 
 - **2026-12-04** `42262cb`: The M0 gate passed. Independent review approved the slice after 3 rounds: 3 high, 5 medium and 5 low findings, then 4 new issues, then 4 more. The pass rests on 249 tests, 99.53% line coverage, eval 2/2 / 2/2 / 100%, and ADR 0001.
