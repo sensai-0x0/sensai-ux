@@ -72,13 +72,15 @@ These rules were approved by the human on 2026-12-05 (`src/sampling/rules.ts`). 
 |---|---|---|---|
 | `usability-5-per-segment` | Moderated usability testing | About five participants per distinct user segment per round | Nielsen & Landauer (1993) |
 | `interviews-12-then-saturation` | Stakeholder interviews, contextual inquiry, generative and moderated interviews, concept testing | Start with twelve per homogeneous segment, then continue until saturation | Guest, Bunce & Johnson (2006) |
-| `cochran-margin-of-error` | Survey | n0 = z²·p(1−p)/e² with p = 0.5, then n = n0 / (1 + (n0 − 1)/N), rounded up. Population, confidence and margin always come from the user. | Cochran (1977) |
+| `cochran-margin-of-error` | Survey | n0 = z²·p(1−p)/e² with p = 0.5, then n = n0 / (1 + (n0 − 1)/N), rounded up. Population, confidence, margin, sampling frame and non-response risks always come from the user. | Cochran (1977) |
 
-- Segments are the `audience` lines.
-- Methods without an approved rule ask the user for a size per segment, recorded in `sample_sizes`.
+- Segments are the `audience` lines. The plan returns them with their source.
+- Methods without an approved rule ask the user for a size per segment, recorded in `sample_sizes`. A size that overrides an approved rule, names a method that recruits nobody, names a survey, or names an unselected method is rejected (exit `1`).
 - Methods that recruit nobody need no size: journey mapping, heuristic review, segmentation, funnel and cohort analysis, WCAG review.
+- `survey_parameters` carries `population`, `confidence`, `margin`, `sampling_frame` and `non_response_risks`; the plan returns the frame and risks beside `n`.
+- `constraints` are returned as `limitations`, each traced to `constraints[i]`.
 
-**Saturation** has no numeric stopping rule. Stop when further sessions add no new codes, record when and by whom saturation was judged, and judge it per segment.
+**Saturation** applies to qualitative methods (interviews, usability and accessibility testing, diary and experience sampling, co-design and card sorting, AI-experience testing). It has no numeric stopping rule. Stop when further sessions add no new codes, record when and by whom saturation was judged, and judge it per segment.
 
 ## Evidence model
 

@@ -1,6 +1,6 @@
 {
   "name": "sentinel-cyber",
-  "version": 4,
+  "version": 5,
   "frozen": true,
   "sources": [
     "sensai-0x0/sentinel-cyber@f873e2460d732e1d13616a4bbe11dc8a32666aaa"
@@ -24,6 +24,12 @@
       "date": "2026-12-05",
       "change": "add expected-sampling.json for F10",
       "reason": "F10 needs a golden expectation under the human-approved sampling rules; golden brief and bad case unchanged"
+    },
+    {
+      "version": 5,
+      "date": "2026-12-05",
+      "change": "expected-sampling.json now freezes segments, saturation, screener and limitations",
+      "reason": "F10 review: cover the full plan, not only sizes; fixture context, brief and bad case unchanged"
     }
   ]
 }

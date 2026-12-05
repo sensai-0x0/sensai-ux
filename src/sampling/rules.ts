@@ -39,6 +39,14 @@ export const METHOD_RULES: Readonly<Record<string, SamplingRule>> = {
   "concept-testing": SAMPLING_RULES.interviews,
 };
 
+/** Methods whose stopping rule is thematic saturation, not a fixed count. */
+export const QUALITATIVE_METHODS = new Set([
+  "assistive-technology-testing", "card-sorting", "co-design", "concept-testing", "contextual-inquiry",
+  "diary-study", "error-recovery-testing", "experience-sampling", "generative-interviews",
+  "moderated-interviews", "moderated-usability-test", "stakeholder-interviews", "transparency-testing",
+  "trust-calibration-testing", "unmoderated-usability-test",
+]);
+
 /** Methods that recruit no participants. */
 export const NO_PARTICIPANTS = new Set([
   "journey-mapping", "heuristic-review", "segmentation", "funnel-analysis", "cohort-analysis", "wcag-review",

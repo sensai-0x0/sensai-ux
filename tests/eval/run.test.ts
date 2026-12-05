@@ -90,4 +90,14 @@ describe("F10: sampling is part of the golden run", () => {
     const r = runFixture(join(ROOT, name), fixedClock());
     expect(r.golden.steps.find((s) => s.step === "sampling")?.ok).toBe(true);
   });
+  test("a wrong sampling expectation fails the step", () => {
+    tmp = mkdtempSync(join(tmpdir(), "fx-"));
+    cpSync(join(ROOT, "butler"), join(tmp, "butler"), { recursive: true });
+    writeFileSync(join(tmp, "butler", "expected-sampling.json"), JSON.stringify({
+      segments: [], requirements: [["moderated-usability-test", 1, 1]], asks: [],
+      saturation: [], screener: [], limitations: [],
+    }));
+    const r = runFixture(join(tmp, "butler"), fixedClock());
+    expect(r.golden.steps.find((s) => s.step === "sampling")?.ok).toBe(false);
+  });
 });

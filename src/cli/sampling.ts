@@ -17,7 +17,13 @@ export function run(args: readonly string[], io: Io = processIo): number {
   }
   const plan = planSampling(parsed.ctx);
   io.stdout(JSON.stringify(plan, null, 2));
-  if (!plan.ok) return EXIT.incomplete;
+  if (!plan.ok) {
+    if ("error" in plan) {
+      io.stderr(plan.error);
+      return EXIT.fail;
+    }
+    return EXIT.incomplete;
+  }
   return plan.asks.length > 0 ? EXIT.incomplete : EXIT.ok;
 }
 

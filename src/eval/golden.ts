@@ -45,10 +45,17 @@ function methodSelectionMatches(work: string): true | string {
 
 /** F10: the sampling plan matches the fixture's expected-sampling.json. */
 function samplingMatches(work: string): true | string {
-  const expected = readJsonFile<{ requirements: [string, number | null, number][]; asks: string[] }>(join(work, "expected-sampling.json"));
+  const expected = readJsonFile<unknown>(join(work, "expected-sampling.json"));
   const plan = planSampling(ResearchContext.parse(readJsonFile(join(work, "context.json"))));
-  if (!plan.ok) return plan.ask;
-  const got = JSON.stringify({ requirements: plan.requirements.map((r) => [r.method, r.per_segment, r.total]), asks: plan.asks.map((a) => a.method) });
+  if (!plan.ok) return "error" in plan ? plan.error : plan.ask;
+  const got = JSON.stringify({
+    segments: plan.segments.map((s) => [s.id, s.from]),
+    requirements: plan.requirements.map((r) => [r.method, r.per_segment, r.total]),
+    asks: plan.asks.map((a) => a.method),
+    saturation: plan.saturation,
+    screener: plan.screener.map((c) => [c.criterion, c.from]),
+    limitations: plan.limitations.map((c) => [c.criterion, c.from]),
+  });
   return got === JSON.stringify(expected) || `got ${got}`;
 }
 

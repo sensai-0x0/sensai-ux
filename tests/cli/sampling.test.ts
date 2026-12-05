@@ -27,4 +27,14 @@ describe("sampling CLI", () => {
     expect(run([ctxFile({ project: "p" })], captureIo())).toBe(1);
     expect(run([], captureIo())).toBe(64);
   });
+  test("exit 1 when sample_sizes overrides a rule or does not apply", () => {
+    const io = captureIo();
+    expect(run([ctxFile({ ...CONTEXT, sample_sizes: { "moderated-usability-test": 1 } })], io)).toBe(1);
+    expect(io.err()).toContain("approved rule");
+    expect(run([ctxFile({ ...CONTEXT, sample_sizes: { "heuristic-review": 2 } })], captureIo())).toBe(1);
+    expect(run([ctxFile({ ...CONTEXT, survey_parameters: {
+      population: 100, confidence: 0.95, margin: 0.05,
+      sampling_frame: "Customer list", non_response_risks: ["Low response"],
+    } })], captureIo())).toBe(1);
+  });
 });

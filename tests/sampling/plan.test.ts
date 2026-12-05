@@ -43,7 +43,22 @@ describe("planSampling", () => {
   });
   test("user sizes for methods that were not selected are rejected", () => {
     const p = planSampling({ ...base, sample_sizes: { survey: 100 } });
-    expect(p.ok).toBe(false);
+    expect(!p.ok && "error" in p).toBe(true);
+  });
+  test("a size for a method with an approved rule is rejected, not applied", () => {
+    const p = planSampling({ ...base, sample_sizes: { "moderated-usability-test": 1 } });
+    expect(!p.ok && "error" in p).toBe(true);
+  });
+  test("a size for a method with no participants is rejected", () => {
+    const p = planSampling({ ...base, sample_sizes: { "heuristic-review": 2 } });
+    expect(!p.ok && "error" in p).toBe(true);
+  });
+  test("survey parameters without a selected survey are rejected", () => {
+    const p = planSampling({ ...base, survey_parameters: {
+      population: 100, confidence: 0.95, margin: 0.05,
+      sampling_frame: "Customer list", non_response_risks: ["Low response"],
+    } });
+    expect(!p.ok && "error" in p).toBe(true);
   });
   test("methods with no participants need no size", () => {
     const p = planSampling(base);
@@ -60,6 +75,25 @@ describe("planSampling", () => {
     const p = planSampling(base);
     expect(p.ok && p.screener.map((c) => c.from)).toEqual(["audience[0]", "audience[1]", "privacy_posture"]);
   });
+  test("constraints become limitations, traced", () => {
+    const p = planSampling({ ...base, constraints: ["Prototype on macOS only", "No recordings"] });
+    expect(p.ok && p.limitations).toEqual([
+      { criterion: "Prototype on macOS only", from: "constraints[0]" },
+      { criterion: "No recordings", from: "constraints[1]" },
+    ]);
+  });
+  test("diary studies carry saturation criteria", () => {
+    const p = planSampling({ ...base, research_type: "diary" });
+    expect(p.ok && p.saturation.length).toBeGreaterThan(0);
+  });
+  test("accessibility studies carry saturation criteria", () => {
+    const p = planSampling({ ...base, research_type: "accessibility" });
+    expect(p.ok && p.saturation.length).toBeGreaterThan(0);
+  });
+  test("a no-participant study carries no saturation criteria", () => {
+    const p = planSampling({ ...base, research_type: "analytics" });
+    expect(p.ok && p.saturation).toEqual([]);
+  });
   test("a method-selection question propagates", () => {
     const p = planSampling({ ...base, research_type: "mixed-methods" });
     expect(p.ok).toBe(false);
@@ -71,10 +105,17 @@ describe("survey sizing (Cochran)", () => {
     const p = planSampling({ ...base, research_type: "survey" });
     expect(p.ok && p.asks.map((a) => a.method)).toContain("survey");
   });
-  test("computes from user inputs only", () => {
-    const p = planSampling({ ...base, research_type: "survey", survey_parameters: { population: 10000, confidence: 0.95, margin: 0.05 } });
+  const surveyParams = {
+    population: 10000, confidence: 0.95 as const, margin: 0.05,
+    sampling_frame: "Customer email list", non_response_risks: ["Low response from enterprise admins"],
+  };
+  test("computes from user inputs only and carries the frame and risks", () => {
+    const p = planSampling({ ...base, research_type: "survey", survey_parameters: surveyParams });
     if (!p.ok) throw new Error("expected ok");
-    expect(p.survey).toMatchObject({ population: 10000, confidence: 0.95, margin: 0.05, n: 370 });
+    expect(p.survey).toMatchObject({
+      population: 10000, confidence: 0.95, margin: 0.05, n: 370,
+      sampling_frame: "Customer email list", non_response_risks: ["Low response from enterprise admins"],
+    });
     expect(p.requirements.find((r) => r.method === "survey")).toMatchObject({ total: 370, rule: { id: "cochran-margin-of-error" } });
   });
   test.each([
@@ -82,11 +123,14 @@ describe("survey sizing (Cochran)", () => {
   ])("N=%d conf=%d e=%d → n=%d", (N, conf, e, n) => {
     expect(surveySampleSize(N, conf as 0.9 | 0.95 | 0.99, e).n).toBe(n);
   });
-  test("schema rejects unsupported confidence and impossible margins", () => {
+  test("schema rejects unsupported confidence, impossible margins and missing frame/risks", () => {
     const ctx = { ...base, research_type: "survey" };
-    expect(ResearchContext.safeParse({ ...ctx, survey_parameters: { population: 100, confidence: 0.8, margin: 0.05 } }).success).toBe(false);
-    expect(ResearchContext.safeParse({ ...ctx, survey_parameters: { population: 100, confidence: 0.95, margin: 0.6 } }).success).toBe(false);
-    expect(ResearchContext.safeParse({ ...ctx, survey_parameters: { population: 0, confidence: 0.95, margin: 0.05 } }).success).toBe(false);
+    expect(ResearchContext.safeParse({ ...ctx, survey_parameters: { ...surveyParams, confidence: 0.8 } }).success).toBe(false);
+    expect(ResearchContext.safeParse({ ...ctx, survey_parameters: { ...surveyParams, margin: 0.6 } }).success).toBe(false);
+    expect(ResearchContext.safeParse({ ...ctx, survey_parameters: { ...surveyParams, population: 0 } }).success).toBe(false);
+    expect(ResearchContext.safeParse({ ...ctx, survey_parameters: { population: 100, confidence: 0.95, margin: 0.05 } }).success).toBe(false);
+    expect(ResearchContext.safeParse({ ...ctx, survey_parameters: { ...surveyParams, sampling_frame: "" } }).success).toBe(false);
+    expect(ResearchContext.safeParse({ ...ctx, survey_parameters: { ...surveyParams, non_response_risks: [] } }).success).toBe(false);
   });
 });
 
@@ -97,7 +141,13 @@ describe("golden fixtures", () => {
     const expected = JSON.parse(readFileSync(join(dir, "expected-sampling.json"), "utf8"));
     const p = planSampling(ctx);
     if (!p.ok) throw new Error("expected ok");
-    expect(p.requirements.map((r) => [r.method, r.per_segment, r.total])).toEqual(expected.requirements);
-    expect(p.asks.map((a) => a.method)).toEqual(expected.asks);
+    expect({
+      segments: p.segments.map((s) => [s.id, s.from]),
+      requirements: p.requirements.map((r) => [r.method, r.per_segment, r.total]),
+      asks: p.asks.map((a) => a.method),
+      saturation: p.saturation,
+      screener: p.screener.map((c) => [c.criterion, c.from]),
+      limitations: p.limitations.map((c) => [c.criterion, c.from]),
+    }).toEqual(expected);
   });
 });

@@ -13,7 +13,7 @@ Run the sensai-uiux M0 workflow for: $ARGUMENTS
    If it asks a question (exit 3), ask the user. Use the selected methods in the brief's Method section.
    Then use the `sampling` skill:
    `bun "${CLAUDE_PLUGIN_ROOT}/src/cli/sampling.ts" research/<project>/context.json`
-   Ask the user every question in `asks`; never invent a sample size.
+   Ask the user every question in `asks`; never invent a sample size, sampling frame or non-response risk.
 3. **Brief.** Use the `research-brief` skill to write `research/<project>/evidence.json` and
    `research/<project>/brief.md` with `author: research-author` (delegate to the `research-author` agent).
 4. **Validate.**

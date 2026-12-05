@@ -23,6 +23,10 @@ export const SurveyParameters = z.strictObject({
   population: z.number().int().positive(),
   confidence: z.union([z.literal(0.9), z.literal(0.95), z.literal(0.99)]),
   margin: z.number().gt(0).lt(0.5),
+  /** How the population is reached; always from the user, never assumed. */
+  sampling_frame: NonBlank,
+  /** Known risks to response; always from the user, never assumed. */
+  non_response_risks: z.array(NonBlank).min(1),
 });
 
 const shape = {
@@ -74,6 +78,12 @@ export const ResearchContextDraft = z.strictObject({
   hypotheses: z.array(z.string()).optional(),
   components: z.array(ResearchType).optional(),
   sample_sizes: z.record(z.string(), z.number()).optional(),
-  survey_parameters: z.record(z.string(), z.number()).optional(),
+  survey_parameters: z.object({
+    population: z.number().optional(),
+    confidence: z.number().optional(),
+    margin: z.number().optional(),
+    sampling_frame: z.string().optional(),
+    non_response_risks: z.array(z.string()).optional(),
+  }).optional(),
 });
 export type ResearchContextDraft = z.infer<typeof ResearchContextDraft>;
