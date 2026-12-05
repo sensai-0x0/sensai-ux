@@ -4,7 +4,7 @@ import { join, resolve } from "node:path";
 import { USAGE } from "../../src/cli/usage";
 
 const ROOT = resolve(import.meta.dir, "../..");
-const DOCS = ["commands", "skills", ".agents"].flatMap((d) =>
+const DOCS = ["commands", "skills", "agents"].flatMap((d) =>
   readdirSync(join(ROOT, d), { recursive: true }).filter((f) => String(f).endsWith(".md")).map((f) => join(d, String(f))));
 const INVOCATION = /bun "\$\{CLAUDE_PLUGIN_ROOT\}\/src\/cli\/([a-z-]+)\.ts"([^`\n]*)/g;
 
