@@ -14,6 +14,8 @@ Plan: [`plans/v2/PLAN.md`](plans/v2/PLAN.md). Architecture: [`docs/ARCHITECTURE.
 6. **History is append-only.** Feedback and decision logs are only ever appended. A correction supersedes the old entry; it never edits it.
 7. **Provenance and lineage.** Every artifact records its inputs, author, version and the artifacts it derives from.
 8. **Honest status.** A skill whose tooling isn't built says so and stops. It never simulates results.
+9. Only update AGENTS.md and CLAUDE.md when of critical importance
+10. DO NOT go above the root folder ***sensai-ux/***
 
 ## Authority order (highest first)
 
