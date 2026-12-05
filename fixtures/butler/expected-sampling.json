@@ -20,5 +20,6 @@
   "limitations": [
     ["Prototype on macOS and Chrome only", "constraints[0]"],
     ["Learning is opt-in", "constraints[1]"]
-  ]
+  ],
+  "survey": null
 }

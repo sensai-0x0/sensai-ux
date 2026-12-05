@@ -23,5 +23,6 @@
   "limitations": [
     ["No access to real customer telemetry", "constraints[0]"],
     ["Synthetic data only", "constraints[1]"]
-  ]
+  ],
+  "survey": null
 }

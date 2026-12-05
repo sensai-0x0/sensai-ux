@@ -44,7 +44,7 @@ function methodSelectionMatches(work: string): true | string {
 }
 
 /** F10: the sampling plan matches the fixture's expected-sampling.json. */
-function samplingMatches(work: string): true | string {
+export function samplingMatches(work: string): true | string {
   const expected = readJsonFile<unknown>(join(work, "expected-sampling.json"));
   const plan = planSampling(ResearchContext.parse(readJsonFile(join(work, "context.json"))));
   if (!plan.ok) return "error" in plan ? plan.error : plan.ask;
@@ -55,6 +55,7 @@ function samplingMatches(work: string): true | string {
     saturation: plan.saturation,
     screener: plan.screener.map((c) => [c.criterion, c.from]),
     limitations: plan.limitations.map((c) => [c.criterion, c.from]),
+    survey: plan.survey ?? null,
   });
   return got === JSON.stringify(expected) || `got ${got}`;
 }

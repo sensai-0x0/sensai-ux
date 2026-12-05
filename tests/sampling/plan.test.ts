@@ -148,6 +148,7 @@ describe("golden fixtures", () => {
       saturation: p.saturation,
       screener: p.screener.map((c) => [c.criterion, c.from]),
       limitations: p.limitations.map((c) => [c.criterion, c.from]),
+      survey: p.survey ?? null,
     }).toEqual(expected);
   });
 });

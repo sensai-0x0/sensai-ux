@@ -3,6 +3,7 @@ import { cpSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { runFixture, runAll, gatesPass } from "../../src/eval/run";
+import { samplingMatches } from "../../src/eval/golden";
 import { fixedClock } from "../fixture-dir";
 
 const ROOT = join(import.meta.dir, "../../fixtures");
@@ -95,9 +96,38 @@ describe("F10: sampling is part of the golden run", () => {
     cpSync(join(ROOT, "butler"), join(tmp, "butler"), { recursive: true });
     writeFileSync(join(tmp, "butler", "expected-sampling.json"), JSON.stringify({
       segments: [], requirements: [["moderated-usability-test", 1, 1]], asks: [],
-      saturation: [], screener: [], limitations: [],
+      saturation: [], screener: [], limitations: [], survey: null,
     }));
     const r = runFixture(join(tmp, "butler"), fixedClock());
     expect(r.golden.steps.find((s) => s.step === "sampling")?.ok).toBe(false);
+  });
+  test("a survey expectation covers sizing, frame and risks", () => {
+    tmp = mkdtempSync(join(tmpdir(), "fx-"));
+    writeFileSync(join(tmp, "context.json"), JSON.stringify({
+      project: "survey-case", product: "Checkout flow", decision: "Which layout to ship",
+      research_questions: ["Where do users stall?"], audience: ["New shoppers"],
+      research_type: "survey", constraints: ["Online only"], privacy_posture: "No personal data",
+      survey_parameters: {
+        population: 10000, confidence: 0.95, margin: 0.05,
+        sampling_frame: "Email list", non_response_risks: ["Low response"],
+      },
+    }));
+    writeFileSync(join(tmp, "expected-sampling.json"), JSON.stringify({
+      segments: [["S1", "audience[0]"]],
+      requirements: [["survey", null, 370]],
+      asks: [],
+      saturation: [],
+      screener: [
+        ["Belongs to segment: New shoppers", "audience[0]"],
+        ["Agrees to the study's data handling: No personal data", "privacy_posture"],
+      ],
+      limitations: [["Online only", "constraints[0]"]],
+      survey: {
+        population: 10000, confidence: 0.95, margin: 0.05,
+        z: 1.96, p: 0.5, n0: 384.16, n: 370,
+        sampling_frame: "Email list", non_response_risks: ["Low response"],
+      },
+    }));
+    expect(samplingMatches(tmp)).toBe(true);
   });
 });
