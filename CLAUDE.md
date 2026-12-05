@@ -11,7 +11,7 @@ Everything above is shared with every agent tool. What follows is specific to Cl
   - The PostToolUse hook validates every write under `research/**`.
   - Exit code 2 means the artifact failed its schema or evidence check. Fix the artifact before moving on.
   - Set `SENSAI_UIUX_HOOKS_DISABLED=1` to turn the hooks off.
-- **Subagents** (`agents/`). The agent that writes an artifact never reviews it.
+- **Subagents** (`.agents/`). The agent that writes an artifact never reviews it.
 
 | Agent | Role | May write |
 |---|---|---|

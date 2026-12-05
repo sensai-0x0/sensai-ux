@@ -50,7 +50,7 @@ What the key documents contain:
 ```
 .claude-plugin/plugin.json      commands/start.md
 skills/intake/SKILL.md          skills/research-brief/SKILL.md
-agents/research-author.md       agents/independent-reviewer.md
+.agents/research-author.md      .agents/independent-reviewer.md
 hooks/hooks.json                rules/evidence.md
 schemas/ (TS + zod)             src/ (validators, state, feedback)
 fixtures/sentinel-cyber/        fixtures/butler/

@@ -28,7 +28,7 @@ If two sources conflict, surface both. Never resolve the conflict silently.
 | Path | Holds |
 |---|---|
 | `.claude-plugin/plugin.json` | Plugin manifest |
-| `commands/`, `skills/`, `agents/`, `hooks/`, `rules/` | Plugin surface |
+| `commands/`, `skills/`, `.agents/`, `hooks/`, `rules/` | Plugin surface |
 | `src/` | Deterministic TypeScript: schemas, validators, state, feedback |
 | `tests/` | `bun test` suites |
 | `fixtures/` | Golden research fixtures, frozen and versioned |

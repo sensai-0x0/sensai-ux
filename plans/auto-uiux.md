@@ -53,7 +53,7 @@ ux-research-orchestrator/
 ├── commands/
 │   └── start.md
 ├── skills/
-├── agents/
+├── .agents/
 ├── hooks/
 │   └── hooks.json
 ├── rules/
@@ -64,7 +64,7 @@ ux-research-orchestrator/
 └── docs/
 ```
 
-The plugin manifest lives in `.claude-plugin/plugin.json`; commands belong in `commands/`, agents in `agents/`, hooks in `hooks/hooks.json`, skills in `skills/`, and rules and templates in `rules/` and `templates/`.
+The plugin manifest lives in `.claude-plugin/plugin.json`; commands belong in `commands/`, agents in `.agents/`, hooks in `hooks/hooks.json`, skills in `skills/`, and rules and templates in `rules/` and `templates/`.
 
 ### 2. Build the intake skill
 
