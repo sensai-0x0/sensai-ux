@@ -4,15 +4,15 @@ Priority levels: **P0** is required for the milestone gate, **P1** is should-hav
 
 | ID | Feature | Milestone | Priority | Status |
 |---|---|---|---|---|
-| F01 | Canonical schemas (zod): `ResearchContext`, `ResearchBrief`, `EvidenceItem`, `ReviewRecord`, `FeedbackEvent`, `Checkpoint` | M0 | P0 | Planned |
-| F02 | Adaptive intake: classify research type; list only the missing decision-critical fields | M0 | P0 | Planned |
-| F03 | Research brief generator and validator (required sections, lineage front-matter) | M0 | P0 | Planned |
-| F04 | Evidence validator: every claim cites a resolvable evidence id; no fabricated stats or participants | M0 | P0 | Planned |
-| F05 | Independent review guard and `ReviewRecord` | M0 | P0 | Planned |
-| F06 | Fast-loop feedback capture (append-only JSONL) | M0 | P0 | Planned |
-| F07 | Resumable checkpoints with integrity hash | M0 | P0 | Planned |
-| F08 | Plugin surface: manifest, `/start` command, intake and brief skills, author and reviewer agents, validation hook | M0 | P0 | Planned |
-| F09 | Method-selection skill (needs → methods → artifacts) | M1 | P0 | Planned |
+| F01 | Canonical schemas (zod): `ResearchContext`, `ResearchBrief`, `EvidenceItem`, `ReviewRecord`, `FeedbackEvent`, `Checkpoint` | M0 | P0 | Done |
+| F02 | Adaptive intake: classify research type; list only the missing decision-critical fields | M0 | P0 | Done |
+| F03 | Research brief generator and validator (required sections, lineage front-matter) | M0 | P0 | Done |
+| F04 | Evidence validator: every claim cites a resolvable evidence id; no fabricated stats or participants | M0 | P0 | Done |
+| F05 | Independent review guard and `ReviewRecord` | M0 | P0 | Done |
+| F06 | Fast-loop feedback capture (append-only JSONL) | M0 | P0 | Done |
+| F07 | Resumable checkpoints with integrity hash | M0 | P0 | Done |
+| F08 | Plugin surface: manifest, `/start` command, intake and brief skills, author and reviewer agents, validation hook | M0 | P0 | Done |
+| F09 | Method-selection skill (needs → methods → artifacts) | M1 | P0 | Done (`ad744e3`) |
 | F10 | Audience, sampling and saturation skill | M1 | P0 | Planned |
 | F11 | Survey instrument skill (construct → question → scale → analysis → decision) | M1 | P0 | Planned |
 | F12 | Interview and usability script skill | M1 | P0 | Planned |

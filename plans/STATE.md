@@ -1,7 +1,7 @@
 # State
 
-**Updated:** 2026-12-04
-**Milestone:** M0 is complete and its gate has **passed**. The next milestone is M1, the research engine.
+**Updated:** 2026-12-05
+**Milestone:** M1, the research engine, is in progress. F09 is done; F10 is next. (The M0 gate passed on 2026-12-04.)
 **Branch policy:** feature branch → `--ff-only` into `develop`
 
 | Step | State |

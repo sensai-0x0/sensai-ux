@@ -1,22 +1,17 @@
 # Next
 
-**M1: the research engine.** It starts with F09, method selection, then F10 (audience and sampling), F11 (survey), F12 (interview and usability) and F13 (personas).
+**F10: audience, sampling and saturation** (M1).
 
-**First task, F09.** Turn the method-selection table in `docs/RESEARCH-METHODOLOGY.md` into a deterministic `selectMethods(context)` that returns:
-- the methods
-- the artifacts they produce
-- the rationale for each
-
-It also needs a `method-selection` skill, and a golden fixture case for sentinel-cyber (discovery) and butler (usability).
+Turn `audience`, `research_type`, the components and the constraints into a deterministic sampling plan:
+- **Qualitative studies:** a minimum sample size, with the cited methodological rule as its rationale, plus saturation criteria.
+- **Surveys:** the target population, the sampling frame, the assumptions behind the margin of error (formula inputs only, never a number we invented), and non-response risks.
+- **Screener:** criteria derived from the audience. They become `02-participant-screener.md` inputs.
 
 **Acceptance:**
-- Each research type maps to at least one method.
-- Mixed-methods combines its parts.
-- Nothing is selected without a matching need.
-- Both fixtures produce the expected method set.
+- Every number in the plan comes from a stated rule or a user input.
+- An unknown population means we ask the user rather than assume.
+- Both fixtures produce the expected `expected-sampling.json`. This needs CA-08 approval.
 
-**Improvement candidates** (proposed by the agent; need human approval before they enter methodology memory):
-1. Hash-chained logs plus a keyed checkpoint MAC (M4), which would remove the tamper limitations.
-2. A participant register (M1, F13), so invented named people can be detected deterministically.
-3. A Bash write-guard backed by the hash chain instead of regexes.
-4. A loop-vocabulary gate (`fast`, `session`, `metacognitive`), following the sentinel pattern.
+**Follow-ups:**
+- L3: persist the method plan (`research/<p>/methods.json`) and check the brief's Method section against it.
+- Improvement candidates 1–4 in the previous NEXT: hash chain, participant register, Bash guard, loop-vocabulary gate.
