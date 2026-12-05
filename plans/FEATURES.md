@@ -13,7 +13,7 @@ Priority levels: **P0** is required for the milestone gate, **P1** is should-hav
 | F07 | Resumable checkpoints with integrity hash | M0 | P0 | Done |
 | F08 | Plugin surface: manifest, `/start` command, intake and brief skills, author and reviewer agents, validation hook | M0 | P0 | Done |
 | F09 | Method-selection skill (needs → methods → artifacts) | M1 | P0 | Done (`ad744e3`) |
-| F10 | Audience, sampling and saturation skill | M1 | P0 | Done (`f241332`) |
+| F10 | Audience, sampling and saturation skill | M1 | P0 | Done (`b99ada8`) |
 | F11 | Survey instrument skill (construct → question → scale → analysis → decision) | M1 | P0 | Planned |
 | F12 | Interview and usability script skill | M1 | P0 | Planned |
 | F13 | Persona development from evidence only (each attribute cites evidence) | M1 | P1 | Planned |

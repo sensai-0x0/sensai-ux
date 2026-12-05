@@ -2,6 +2,8 @@
 
 Newest entries go at the top. Each entry has a timestamp and a commit.
 
+- **2026-12-05** `b99ada8`: F10 review corrections. The first independent review returned NOT APPROVED: survey frame and non-response risks were missing, saturation was interviews-only, `sample_sizes` could override approved rules, invalid keys exited 3, and the golden expectation was narrow. Fixed: survey parameters require the frame and risks, saturation covers qualitative methods, sizes are validated, invalid input exits 1, and fixtures v5 freeze segments, saturation, screener, limitations and survey sizing. 353 tests, 99.08% lines, eval 2/2 / 2/2 / 100%.
+
 - **2026-12-05** `f241332`: F10 audience, sampling and saturation done. The sampling rules were human-approved on 2026-12-05; every number comes from a cited rule or the user, and an unknown size asks instead of assuming. Fixtures are at v4 with a recorded reason and an independent review. 343 tests, 99.22% lines, eval 2/2 / 2/2 / 100%.
 
 - **2026-12-05** `ad744e3`: F09 method selection done, approved after 4 review rounds. Human decision: the methodology catalogue is the union of the doc and the code, and the doc table is the source of truth, kept in sync by a test. Fixtures are at v3, with CA-08 approval.
