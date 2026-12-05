@@ -1,0 +1,6 @@
+{
+  "requirements": [
+    ["moderated-usability-test", 5, 5]
+  ],
+  "asks": ["unmoderated-usability-test"]
+}

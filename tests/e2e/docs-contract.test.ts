@@ -16,7 +16,7 @@ const invocations = DOCS.flatMap((file) =>
 describe("review H1: documented CLI invocations match the CLIs", () => {
   test("documents reference at least the M0 CLIs", () => {
     const clis = new Set(invocations.map((i) => i.cli));
-    ["validate", "intake", "methods", "review", "feedback", "checkpoint"].forEach((c) => expect(clis).toContain(c));
+    ["validate", "intake", "methods", "sampling", "review", "feedback", "checkpoint"].forEach((c) => expect(clis).toContain(c));
   });
   test.each(invocations.map((i) => [`${i.file}: ${i.cli} ${i.args.join(" ")}`, i] as const))("%s", (_n, inv) => {
     const spec = USAGE[inv.cli];

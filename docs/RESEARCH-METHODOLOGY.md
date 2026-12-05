@@ -64,6 +64,22 @@ A conditional artifact is added when the context states its need, or when a sele
 
 A negation suppresses a need only in `constraints`, and only when it governs the term directly: "No AI features", "without analytics", "AI is out of scope". In research questions and other fields, negation is often the topic itself ("trust results without understanding the AI"), so it never suppresses a need there.
 
+## Sampling (M1)
+
+These rules were approved by the human on 2026-12-05 (`src/sampling/rules.ts`). Every number in a sampling plan comes from one of these rules or from the user.
+
+| Rule | Applies to | Statement | Source |
+|---|---|---|---|
+| `usability-5-per-segment` | Moderated usability testing | About five participants per distinct user segment per round | Nielsen & Landauer (1993) |
+| `interviews-12-then-saturation` | Stakeholder interviews, contextual inquiry, generative and moderated interviews, concept testing | Start with twelve per homogeneous segment, then continue until saturation | Guest, Bunce & Johnson (2006) |
+| `cochran-margin-of-error` | Survey | n0 = z²·p(1−p)/e² with p = 0.5, then n = n0 / (1 + (n0 − 1)/N), rounded up. Population, confidence and margin always come from the user. | Cochran (1977) |
+
+- Segments are the `audience` lines.
+- Methods without an approved rule ask the user for a size per segment, recorded in `sample_sizes`.
+- Methods that recruit nobody need no size: journey mapping, heuristic review, segmentation, funnel and cohort analysis, WCAG review.
+
+**Saturation** has no numeric stopping rule. Stop when further sessions add no new codes, record when and by whom saturation was judged, and judge it per segment.
+
 ## Evidence model
 
 `EvidenceItem { id, source: "<kind>:<ref>", kind, summary, collected_at, confidence: low|medium|high }`

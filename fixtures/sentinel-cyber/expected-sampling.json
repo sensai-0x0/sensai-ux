@@ -1,0 +1,7 @@
+{
+  "requirements": [
+    ["stakeholder-interviews", 12, 12],
+    ["contextual-inquiry", 12, 12]
+  ],
+  "asks": ["trust-calibration-testing", "transparency-testing", "error-recovery-testing"]
+}

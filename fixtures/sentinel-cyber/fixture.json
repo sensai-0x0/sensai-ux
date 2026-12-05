@@ -1,6 +1,6 @@
 {
   "name": "sentinel-cyber",
-  "version": 3,
+  "version": 4,
   "frozen": true,
   "sources": [
     "sensai-0x0/sentinel-cyber@f873e2460d732e1d13616a4bbe11dc8a32666aaa"
@@ -18,6 +18,12 @@
       "date": "2026-12-05",
       "change": "expected-methods.json follows the human-approved methodology union (unmoderated testing, experience sampling, AI-experience methods)",
       "reason": "L1 methodology decision approved by the human on 2026-12-05; golden brief and bad case unchanged"
+    },
+    {
+      "version": 4,
+      "date": "2026-12-05",
+      "change": "add expected-sampling.json for F10",
+      "reason": "F10 needs a golden expectation under the human-approved sampling rules; golden brief and bad case unchanged"
     }
   ]
 }

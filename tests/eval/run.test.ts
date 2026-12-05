@@ -84,3 +84,10 @@ describe("F09: method selection is part of the golden run", () => {
     expect(r.golden.steps.find((s) => s.step === "method-selection")?.ok).toBe(false);
   });
 });
+
+describe("F10: sampling is part of the golden run", () => {
+  test.each(["sentinel-cyber", "butler"])("%s", (name) => {
+    const r = runFixture(join(ROOT, name), fixedClock());
+    expect(r.golden.steps.find((s) => s.step === "sampling")?.ok).toBe(true);
+  });
+});

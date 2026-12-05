@@ -3,6 +3,7 @@ import { join } from "node:path";
 import { appendFeedback, readFeedback } from "../feedback/capture";
 import { assessIntake } from "../intake/missing-fields";
 import { selectMethods } from "../methods/select";
+import { planSampling } from "../sampling/plan";
 import { ResearchContext } from "../schemas/context";
 import { checkReview, recordReview } from "../review/guard";
 import { resume, writeCheckpoint } from "../state/checkpoint";
@@ -42,6 +43,15 @@ function methodSelectionMatches(work: string): true | string {
     || `got methods=${methods.join(",")} conditional=${conditional.join(",")}`;
 }
 
+/** F10: the sampling plan matches the fixture's expected-sampling.json. */
+function samplingMatches(work: string): true | string {
+  const expected = readJsonFile<{ requirements: [string, number | null, number][]; asks: string[] }>(join(work, "expected-sampling.json"));
+  const plan = planSampling(ResearchContext.parse(readJsonFile(join(work, "context.json"))));
+  if (!plan.ok) return plan.ask;
+  const got = JSON.stringify({ requirements: plan.requirements.map((r) => [r.method, r.per_segment, r.total]), asks: plan.asks.map((a) => a.method) });
+  return got === JSON.stringify(expected) || `got ${got}`;
+}
+
 /** Runs the M0 vertical slice against a workspace copy of a golden fixture. */
 export function runGoldenSteps(work: string, clock: Clock): StepResult[] {
   const project = String(readJsonFile<{ project?: unknown }>(join(work, "context.json")).project);
@@ -51,6 +61,7 @@ export function runGoldenSteps(work: string, clock: Clock): StepResult[] {
       return a.complete || `missing: ${[...a.missing, ...a.errors].join(", ")}`;
     }),
     attempt("method-selection", () => methodSelectionMatches(work)),
+    attempt("sampling", () => samplingMatches(work)),
     attempt("validate", () => {
       const r = validateProject(work);
       return r.ok || r.issues.filter((i) => i.severity === "error").map((i) => i.code).join(", ");

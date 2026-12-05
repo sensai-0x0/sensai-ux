@@ -18,6 +18,13 @@ export type CriticalField = (typeof CRITICAL_FIELDS)[number];
 
 const NonEmptyList = z.array(NonBlank).min(1);
 
+export const SUPPORTED_CONFIDENCE = [0.9, 0.95, 0.99] as const;
+export const SurveyParameters = z.strictObject({
+  population: z.number().int().positive(),
+  confidence: z.union([z.literal(0.9), z.literal(0.95), z.literal(0.99)]),
+  margin: z.number().gt(0).lt(0.5),
+});
+
 const shape = {
   project: Slug,
   product: NonBlank,
@@ -32,6 +39,10 @@ const shape = {
   success_metrics: z.array(NonBlank).optional(),
   existing_evidence: z.array(NonBlank).optional(),
   hypotheses: z.array(NonBlank).optional(),
+  /** User answers for methods with no approved sampling rule: method id → participants per segment. */
+  sample_sizes: z.record(z.string().regex(/^[a-z0-9-]+$/), z.number().int().positive()).optional(),
+  /** Survey sizing inputs; always from the user, never assumed (Cochran). */
+  survey_parameters: SurveyParameters.optional(),
   /** Mixed-methods only: the single research types to combine (at least two, no repeats). */
   components: z.array(SingleResearchType).min(2).optional(),
 };
@@ -62,5 +73,7 @@ export const ResearchContextDraft = z.strictObject({
   existing_evidence: z.array(z.string()).optional(),
   hypotheses: z.array(z.string()).optional(),
   components: z.array(ResearchType).optional(),
+  sample_sizes: z.record(z.string(), z.number()).optional(),
+  survey_parameters: z.record(z.string(), z.number()).optional(),
 });
 export type ResearchContextDraft = z.infer<typeof ResearchContextDraft>;

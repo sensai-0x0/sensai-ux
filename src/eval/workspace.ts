@@ -4,7 +4,7 @@ import { join } from "node:path";
 
 export const GOLDEN_FILES = ["context.json", "evidence.json", "brief.md"] as const;
 /** Expected outputs copied alongside the golden files; never checkpointed as artifacts. */
-export const EXPECTATION_FILES = ["expected-methods.json"] as const;
+export const EXPECTATION_FILES = ["expected-methods.json", "expected-sampling.json"] as const;
 
 /** Copies the golden project files of a fixture into a throwaway workspace. Fixtures stay frozen. */
 export function withWorkspace<T>(fixtureDir: string, fn: (work: string) => T): T {
