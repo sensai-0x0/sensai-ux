@@ -4,7 +4,7 @@
  */
 export const USAGE: Readonly<Record<string, { readonly variants: readonly (readonly string[])[] }>> = {
   validate: { variants: [["<project-dir>"]] },
-  intake: { variants: [["<context.json>"]] },
+  intake: { variants: [["<context.json>"], ["import", "<context.json>"]] },
   methods: { variants: [["<context.json>"]] },
   sampling: { variants: [["<context.json>"]] },
   review: { variants: [["<project-dir>", "<review.json|->"]] },

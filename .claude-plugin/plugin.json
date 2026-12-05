@@ -5,5 +5,6 @@
   "author": { "name": "sensai-0x0" },
   "repository": "https://github.com/sensai-0x0/sensai-ux",
   "license": "UNLICENSED",
-  "keywords": ["ux-research", "user-research", "personas", "surveys", "evidence"]
+  "keywords": ["ux-research", "user-research", "personas", "surveys", "evidence"],
+  "agents": ["./agents/research-author.md", "./agents/independent-reviewer.md"]
 }

@@ -6,6 +6,19 @@ import { USAGE } from "../../src/cli/usage";
 const ROOT = resolve(import.meta.dir, "../..");
 const DOCS = ["commands", "skills", "agents"].flatMap((d) =>
   readdirSync(join(ROOT, d), { recursive: true }).filter((f) => String(f).endsWith(".md")).map((f) => join(d, String(f))));
+
+test("the Claude manifest loads both start-command agents from agents", () => {
+  const manifest = JSON.parse(readFileSync(join(ROOT, ".claude-plugin/plugin.json"), "utf8"));
+  expect(manifest.agents).toEqual([
+    "./agents/research-author.md",
+    "./agents/independent-reviewer.md",
+  ]);
+  for (const path of manifest.agents) {
+    const name = path.split("/").at(-1)?.replace(/\.md$/, "");
+    expect(readFileSync(join(ROOT, path), "utf8").split("---")[1]).toContain(`\nname: ${name}\n`);
+  }
+});
+
 const INVOCATION = /bun "\$\{CLAUDE_PLUGIN_ROOT\}\/src\/cli\/([a-z-]+)\.ts"([^`\n]*)/g;
 
 const invocations = DOCS.flatMap((file) =>
