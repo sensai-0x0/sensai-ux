@@ -62,7 +62,7 @@ A conditional artifact is added when the context states its need, or when a sele
 | `analytics-instrumentation-plan.md` | Product analytics |
 | `regulated-research-protocol.md` | Regulated or clinical research (safety: never suppressed by negation) |
 
-A negation suppresses a need only when it governs the term directly: "No AI features", "without analytics", "AI is out of scope".
+A negation suppresses a need only in `constraints`, and only when it governs the term directly: "No AI features", "without analytics", "AI is out of scope". In research questions and other fields, negation is often the topic itself ("trust results without understanding the AI"), so it never suppresses a need there.
 
 ## Evidence model
 

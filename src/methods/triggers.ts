@@ -45,9 +45,15 @@ function governedByNegation(text: string, index: number, length: number): boolea
   return NEGATOR_BEFORE.test(text.slice(0, index)) || SCOPED_OUT_AFTER.test(text.slice(index + length));
 }
 
-/** True when the text states the trigger's need: some match not governed by a negator (safety needs: any match). */
-export function statesNeed(text: string, trigger: Pick<Trigger, "pattern" | "safety">): boolean {
+/** Absences are stated in constraints; elsewhere ("trust results without understanding the AI") negation is the research topic. */
+export const isNegatableField = (path: string): boolean => path.startsWith("constraints[");
+
+/**
+ * True when the text states the trigger's need. In negatable fields a match governed by a negator does
+ * not count; safety needs and non-negatable fields count every match.
+ */
+export function statesNeed(text: string, trigger: Pick<Trigger, "pattern" | "safety">, negatable = true): boolean {
   const global = new RegExp(trigger.pattern.source, `${trigger.pattern.flags.replace("g", "")}g`);
   return [...text.matchAll(global)].some((m) =>
-    trigger.safety || !governedByNegation(text, m.index ?? 0, m[0].length));
+    trigger.safety || !negatable || !governedByNegation(text, m.index ?? 0, m[0].length));
 }

@@ -69,3 +69,34 @@ describe("L1 sync: docs/RESEARCH-METHODOLOGY.md method table equals the catalogu
     expect(Object.fromEntries(rows)).toEqual(Object.fromEntries(expected));
   });
 });
+
+describe("F09 re-review P1: negation applies only to constraints", () => {
+  test.each([
+    "Can users trust results without understanding the AI?",
+    "Will users accept suggestions without seeing the LLM's reasoning?",
+    "How do users with no prior AI experience react?",
+  ])("research question: %s", (q) => {
+    expect(conditional({ research_questions: [q] })).toContain("ai-trust-assessment.md");
+  });
+  test("the same wording in constraints still suppresses", () => {
+    expect(conditional({ constraints: ["No access to analytics data"] })).toEqual([]);
+  });
+});
+
+describe("F09 re-review P2: doc-sync blind spots", () => {
+  const doc = readFileSync(join(import.meta.dir, "../../docs/RESEARCH-METHODOLOGY.md"), "utf8");
+  const tableRows = (heading: string, key: RegExp) => {
+    const section = doc.split(heading)[1]?.split(/\n#{2,3} /)[0] ?? "";
+    return section.split("\n").filter((l) => key.test(l)).map((l) => l.split("|").map((c) => c.trim()).filter((c) => c !== ""));
+  };
+  test("method table keys are unique", () => {
+    const keys = tableRows("## Method selection", /^\|\s*`[a-z-]+`\s*\|/).map((c) => c[0]);
+    expect(new Set(keys).size).toBe(keys.length);
+  });
+  test("conditional-artifact table matches CONDITIONAL_TRIGGERS (artifact, safety)", async () => {
+    const { CONDITIONAL_TRIGGERS } = await import("../../src/methods/triggers");
+    const rows = tableRows("### Conditional artifacts", /^\|\s*`[a-z-]+\.md`\s*\|/)
+      .map((c) => [c[0]?.replaceAll("`", ""), /\(safety:/.test(c[1] ?? "")] as const);
+    expect(rows).toEqual(CONDITIONAL_TRIGGERS.map((t) => [t.artifact, t.safety] as const));
+  });
+});

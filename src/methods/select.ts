@@ -3,7 +3,7 @@ import { SINGLE_TYPES, type ResearchContext } from "../schemas/context";
 import {
   AI_EXPERIENCE_METHODS, BASELINE_ARTIFACTS, METHOD_CATALOGUE, type MethodSpec, type SingleType,
 } from "./catalogue";
-import { CONDITIONAL_TRIGGERS, scannedFields, statesNeed } from "./triggers";
+import { CONDITIONAL_TRIGGERS, isNegatableField, scannedFields, statesNeed } from "./triggers";
 
 export { BASELINE_ARTIFACTS, METHOD_CATALOGUE } from "./catalogue";
 
@@ -51,7 +51,7 @@ const methodsFor = (ps: readonly Part[], ctx: ResearchContext): SelectedMethod[]
 function statedNeeds(ctx: ResearchContext): ConditionalArtifact[] {
   const fields = scannedFields(ctx);
   return CONDITIONAL_TRIGGERS.flatMap((trigger) => {
-    const hit = fields.find(([, text]) => statesNeed(text, trigger));
+    const hit = fields.find(([path, text]) => statesNeed(text, trigger, isNegatableField(path)));
     return hit ? [{ artifact: trigger.artifact, need: trigger.need, triggered_by: hit[0] }] : [];
   });
 }
