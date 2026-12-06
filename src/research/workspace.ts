@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { ResearchContextDraft } from '../../plugin/sensai-ux/src/schemas/context';
+import { ResearchContextDraft } from './engine/schemas/context';
 import { fetchGitHubSnapshot, isRepositoryFile, makePin, sampleSnapshot, snapshotId, type Snapshot, type SourcePin } from './repository';
 
 const draftKinds = ['survey', 'pmf', 'usability', 'decision', 'issue', 'live'] as const;
