@@ -12,8 +12,7 @@
     "test": "node --test tests/*.test.ts",
     "build": "npm run typecheck && vite build --config src/vite.config.mjs",
     "preview": "vite preview --config src/vite.config.mjs",
-    "test:browser": "playwright test",
-    "build:plugin": "node scripts/build-codex-plugin.mjs"
+    "test:browser": "playwright test"
   },
   "dependencies": {
     "cytoscape": "^3.35.0",

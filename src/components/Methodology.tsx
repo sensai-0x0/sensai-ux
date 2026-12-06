@@ -1,10 +1,9 @@
 import Markdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
-import methodology from '../../plugin/sensai-ux/docs/RESEARCH-METHODOLOGY.md?raw';
-import architecture from '../../plugin/sensai-ux/docs/ARCHITECTURE.md?raw';
-import memory from '../../plugin/sensai-ux/docs/MEMORY.md?raw';
-import decisions from '../../plugin/sensai-ux/docs/adr/0001-m0-deterministic-validation.md?raw';
-import codex from '../../plugin/codex/README.md?raw';
+import methodology from '@src/research/engine/docs/RESEARCH-METHODOLOGY.md?raw';
+import architecture from '@src/research/engine/docs/ARCHITECTURE.md?raw';
+import memory from '@src/research/engine/docs/MEMORY.md?raw';
+import decisions from '@src/research/engine/docs/adr/0001-m0-deterministic-validation.md?raw';
 import { downloadText } from '@src/research/drafts';
 
 const documents = {
@@ -12,7 +11,6 @@ const documents = {
   architecture: { label: 'Architecture', filename: 'ARCHITECTURE.md', content: architecture },
   memory: { label: 'Memory model', filename: 'MEMORY.md', content: memory },
   decisions: { label: 'Validation ADR', filename: '0001-m0-deterministic-validation.md', content: decisions },
-  codex: { label: 'Install in Codex', filename: 'README.md', content: codex },
 };
 
 export function Methodology({ section }: { section: string }) {

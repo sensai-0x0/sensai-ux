@@ -25,16 +25,13 @@ Open the localhost URL printed by Vite. `npm run build` checks TypeScript and bu
 
 The browser stores project metadata and drafts locally. It makes read-only requests to GitHub only after scope confirmation. The participant evidence and approval runtime remains governed by the [phase gates](.archive/active-plan/spec/hook-gates.md) and [supervisor policy](.archive/active-plan/SUPERVISOR.md). Publication, tracker write-back, and live collection require separate implementation and approval.
 
-## Install the Codex plugin
+## Plugin boundary
 
-The supplied Claude source is in [plugin/sensai-ux](plugin/sensai-ux/README.md). The installable [Codex package](plugin/codex/README.md) includes its research engine, docs, and evaluation fixtures. Bun runs the packaged CLI.
+The app builds without installing a plugin. It retains only the browser-safe intake, planning and evidence checks, plus the methodology pages they use. See [source and compatibility notes](src/research/engine/README.md).
 
-```sh
-codex plugin marketplace add ./plugin
-codex plugin add sensai-ux-research@sensai-local
-```
+**To hand off an intake:** complete it in **Project → Intake**, then download `context.json`. Review the file locally for credentials, sensitive code, and identifying or raw participant data before passing it to the separately installed Claude plugin's `/sensai-uiux:start --context` flow. The plugin owns project creation and refuses to replace an existing project. Import did not move into the app.
 
-Use `$sensai-research`, `$sensai-methods`, or `$sensai-review` in a new chat. Follow the package guide to install through the desktop Plugins Directory or rebuild from source. [Codex package guide](plugin/codex/README.md)
+For the transition, Claude source remains on [`develop`](https://github.com/sensai-0x0/sensai-ux/tree/4183b9cd9d30e7886281d25d7eb5b214f12a0e79) and the prior [Codex bundle and build inputs](https://github.com/sensai-0x0/sensai-ux/tree/63cad3becab5a7e49c7b2812cdbf557cdb014f42) remain in Git history. Neither is distributed from the app branch; the planning archive remains as reference material.
 
 ## Verify
 

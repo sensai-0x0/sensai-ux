@@ -1,8 +1,8 @@
 import { useState, type FormEvent } from 'react';
-import { assessIntake } from '../../plugin/sensai-ux/src/intake/missing-fields';
-import { selectMethods } from '../../plugin/sensai-ux/src/methods/select';
-import { planSampling } from '../../plugin/sensai-ux/src/sampling/plan';
-import { ResearchContext, RESEARCH_TYPES, SINGLE_TYPES } from '../../plugin/sensai-ux/src/schemas/context';
+import { assessIntake } from '@src/research/engine/intake/missing-fields';
+import { selectMethods } from '@src/research/engine/methods/select';
+import { planSampling } from '@src/research/engine/sampling/plan';
+import { ResearchContext, RESEARCH_TYPES, SINGLE_TYPES } from '@src/research/engine/schemas/context';
 import { downloadText } from '@src/research/drafts';
 import type { Brief, Workspace } from '@src/research/workspace';
 

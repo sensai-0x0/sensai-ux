@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react';
-import { validateBrief } from '../../plugin/sensai-ux/src/validate/brief';
-import { validateEvidence } from '../../plugin/sensai-ux/src/validate/evidence';
-import type { Issue } from '../../plugin/sensai-ux/src/validate/issue';
+import { validateBrief } from '@src/research/engine/validate/brief';
+import { validateEvidence } from '@src/research/engine/validate/evidence';
+import type { Issue } from '@src/research/engine/validate/issue';
 
 export function EvidenceCheck() {
   const [issues, setIssues] = useState<Issue[] | null>(null);
